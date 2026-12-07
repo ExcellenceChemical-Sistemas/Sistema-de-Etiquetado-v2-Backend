@@ -1,0 +1,99 @@
+name: Respaldo diario a B2
+
+# Copia diaria de la base (pg_dump) y de los buckets de Storage de Supabase a Backblaze B2.
+# Procedimiento completo, cómo configurarlo y cómo restaurar: docs/respaldo-b2.md
+#
+# Si falla, GitHub manda un correo a quien hizo el último cambio en este archivo (igual que
+# salud.yml). Esa es la alerta: conviene que el último commit acá sea de una cuenta que se lea.
+#
+# Mientras no estén cargados los secretos, se salta sin fallar (para no mandar un correo de
+# error por día antes de configurarlo). Si están cargados a medias, falla: eso sí es un error.
+on:
+  schedule:
+    # 07:17 UTC = 02:17 hora Perú, fuera del horario de trabajo. No en punto: a la hora en
+    # punto GitHub demora más los workflows programados.
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+# Nunca dos respaldos a la vez (uno programado y otro manual): se pisarían la rotación.
+concurrency:
+  group: respaldo
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  # Versión del cliente de PostgreSQL. pg_dump puede volcar servidores de su versión o más
+  # viejos, nunca más nuevos: si Supabase actualiza la base a una versión mayor, subir esto.
+  PG_VERSION: "17"
+
+jobs:
+  respaldo:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      RESPALDO_DATABASE_URL: ${{ secrets.RESPALDO_DATABASE_URL }}
+      B2_BUCKET: ${{ vars.B2_BUCKET || secrets.B2_BUCKET }}
+      # Opcional: buckets a copiar separados por espacio. Vacía = documentos-gestion coas.
+      RESPALDO_BUCKETS: ${{ vars.RESPALDO_BUCKETS }}
+      # rclone toma toda su configuración de estas variables (remotes "b2:" y "supabase:").
+      RCLONE_CONFIG_B2_TYPE: b2
+      RCLONE_CONFIG_B2_ACCOUNT: ${{ secrets.B2_KEY_ID }}
+      RCLONE_CONFIG_B2_KEY: ${{ secrets.B2_APPLICATION_KEY }}
+      RCLONE_CONFIG_SUPABASE_TYPE: s3
+      RCLONE_CONFIG_SUPABASE_PROVIDER: Other
+      RCLONE_CONFIG_SUPABASE_FORCE_PATH_STYLE: "true"
+      RCLONE_CONFIG_SUPABASE_ENDPOINT: ${{ secrets.SUPABASE_S3_ENDPOINT }}
+      RCLONE_CONFIG_SUPABASE_REGION: ${{ secrets.SUPABASE_S3_REGION }}
+      RCLONE_CONFIG_SUPABASE_ACCESS_KEY_ID: ${{ secrets.SUPABASE_S3_ACCESS_KEY_ID }}
+      RCLONE_CONFIG_SUPABASE_SECRET_ACCESS_KEY: ${{ secrets.SUPABASE_S3_SECRET_ACCESS_KEY }}
+    steps:
+      - name: Revisar configuración
+        id: config
+        run: |
+          faltan=()
+          [ -n "$RESPALDO_DATABASE_URL" ] || faltan+=(RESPALDO_DATABASE_URL)
+          [ -n "$B2_BUCKET" ] || faltan+=(B2_BUCKET)
+          [ -n "$RCLONE_CONFIG_B2_ACCOUNT" ] || faltan+=(B2_KEY_ID)
+          [ -n "$RCLONE_CONFIG_B2_KEY" ] || faltan+=(B2_APPLICATION_KEY)
+          [ -n "$RCLONE_CONFIG_SUPABASE_ENDPOINT" ] || faltan+=(SUPABASE_S3_ENDPOINT)
+          [ -n "$RCLONE_CONFIG_SUPABASE_REGION" ] || faltan+=(SUPABASE_S3_REGION)
+          [ -n "$RCLONE_CONFIG_SUPABASE_ACCESS_KEY_ID" ] || faltan+=(SUPABASE_S3_ACCESS_KEY_ID)
+          [ -n "$RCLONE_CONFIG_SUPABASE_SECRET_ACCESS_KEY" ] || faltan+=(SUPABASE_S3_SECRET_ACCESS_KEY)
+          if [ ${#faltan[@]} -eq 8 ]; then
+            echo "::notice::El respaldo todavía no está configurado (ver docs/respaldo-b2.md). No se hizo nada."
+            echo "configurado=false" >> "$GITHUB_OUTPUT"
+          elif [ ${#faltan[@]} -gt 0 ]; then
+            echo "::error::Configuración incompleta, faltan: ${faltan[*]}"
+            exit 1
+          else
+            echo "configurado=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.config.outputs.configurado == 'true'
+
+      - name: Instalar pg_dump y rclone
+        if: steps.config.outputs.configurado == 'true'
+        run: |
+          # Cliente de PostgreSQL desde el repositorio oficial (PGDG): el de Ubuntu es más viejo.
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq "postgresql-client-$PG_VERSION" rclone > /dev/null
+          echo "PG_BIN=/usr/lib/postgresql/$PG_VERSION/bin" >> "$GITHUB_ENV"
+          rclone version | head -1
+
+      - name: Respaldar la base
+        if: steps.config.outputs.configurado == 'true'
+        run: bash scripts/respaldo/respaldar-base.sh
+
+      # Corre aunque haya fallado la base: que falle una no es motivo para no copiar la otra.
+      # El job igual queda en rojo (y llega el correo) si cualquiera de las dos falló.
+      - name: Respaldar los archivos
+        if: ${{ !cancelled() && steps.config.outputs.configurado == 'true' }}
+        run: bash scripts/respaldo/respaldar-archivos.sh

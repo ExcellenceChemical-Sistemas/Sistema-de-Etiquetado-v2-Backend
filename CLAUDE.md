@@ -52,6 +52,11 @@ used to build the public `/e/:token` link sent to the print agent — see
 origins on top of `FRONTEND_URL` and the two hardcoded `localhost:3000`/`3001`; meant for a
 hosting migration window where the frontend briefly lives on two domains at once — see
 `main.ts`), `EPSON_PRINTER_NAME`, `EPSON_PAPER_SIZE`.
+`PROXY_TOKEN`: secreto compartido con el Worker del frontend. Desde Perú no se llega a `onrender.com`, así que el
+frontend y el agente llaman a `https://<frontend>/api`, y el Worker de Cloudflare reenvía a Render
+(`server/routes/api/[...ruta].ts` del frontend) con la IP real del usuario en `x-ip-cliente`. El límite de
+peticiones (`LimitePeticionesGuard`) solo le cree a esa cabecera si `x-proxy-token` coincide; sin `PROXY_TOKEN`
+todos los usuarios que pasan por el proxy comparten un mismo límite de 100/min.
 `SEGUIMIENTO_DIAS_TRAS_ENTREGA` (90) es cuánto sigue abriendo el enlace público `/p/<token>` de
 un pedido entregado.
 
@@ -148,7 +153,7 @@ cantidad fija de días desde que se imprimió; si el lote no tiene una fecha de 
 parseable, cae a un plazo fijo desde la impresión (`QR_VIGENCIA_DIAS`, 730 días) como respaldo.
 
 **Label templates** live in the `agente-impresion` repo (`assets/templates/`), not here.
-`@nestjs/throttler` applies a global 100 req/IP/min limit.
+`@nestjs/throttler` applies a global 100 req/IP/min limit (`LimitePeticionesGuard`, see `PROXY_TOKEN`).
 
 **Date handling on `Lote`.** `fechaFabricacion` / `fechaVencimiento` are stored as raw `String`
 exactly as they appear on the COA (formats vary by supplier). `fechaVencimientoOrden` (`Date?`) is

@@ -13,6 +13,7 @@ parámetros de `pg_dump` que este.
 |---|---|---|---|
 | Base: esquemas `public` (datos de la app), `auth` (usuarios) y `storage` (registro de archivos) | `pg_dump` formato custom, verificado con `pg_restore --list` antes de subirlo | `base/diario/`, `base/semanal/` (domingos), `base/mensual/` (día 1) | 7 días, ~5 semanas, ~12 meses |
 | Archivos de los buckets `documentos-gestion` (KPIs/ISO) y `coas` (COA, fichas de seguridad y técnicas) | `rclone sync` (espejo) | `archivos/<bucket>/` | Espejo actual + versiones anteriores según la regla del bucket (90 días) |
+| Copia **organizada** de los documentos de KPIs/ISO: misma estructura de carpetas y nombres que se ven en el sistema (`ISO-SGC-2026/Manual de calidad.pdf`) | `respaldar-organizado.sh`: lee de la base la carpeta de cada documento y lo copia dentro de B2 desde el espejo | `documentos-organizados/` | Igual que el espejo: actual + versiones anteriores 90 días |
 | Evidencia de cada corrida | Una línea de texto por corrida | `registro/` | Sin límite (pesan bytes) |
 
 **No** se respaldan los buckets `avatars` (fotos de perfil, se vuelven a subir) ni
@@ -95,6 +96,13 @@ Que el paso de la base falle no impide que se copien los archivos, ni al revés.
 - Todo un bucket: `rclone copy b2:<bucket>/archivos/<bucket> supabase:<bucket>`.
 - Un archivo borrado o pisado por error: en la web de B2, **Browse Files → archivos/<bucket>/…**,
   activar **Show all versions** y bajar la versión anterior (disponible 90 días).
+- Para **buscar un documento de KPIs/ISO a mano** (o entregárselo a alguien), usar
+  `documentos-organizados/`: ahí está con su carpeta y su nombre del sistema, sin rutas técnicas.
+  No sirve para restaurar el sistema (la base apunta a las rutas de `archivos/documentos-gestion/`).
+  Dos documentos con el mismo nombre en la misma carpeta quedan como `Nombre.pdf` y
+  `Nombre (id N).pdf`; los caracteres que Windows no acepta (`: * ? " < > |`) se cambian por `_`.
+  Si el resumen avisa que un documento de la base "no está en Storage", el registro existe pero el
+  archivo no: revisarlo en el sistema.
 
 ## Evidencia para la auditoría ISO
 

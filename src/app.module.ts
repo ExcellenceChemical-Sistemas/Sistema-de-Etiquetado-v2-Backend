@@ -2,7 +2,8 @@
 import { Module } from '@nestjs/common';
 import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { ZodExceptionFilter } from './common/filters/zod-exception.filter';
-import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { LimitePeticionesGuard } from './common/guards/limite-peticiones.guard';
 import { ScheduleModule } from '@nestjs/schedule';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
@@ -51,7 +52,8 @@ import { NotificacionesModule } from './notificaciones/notificaciones.module';
     AppService,
     {
       provide: APP_GUARD,
-      useClass: ThrottlerGuard,
+      // Cuenta por la IP real del usuario también cuando el pedido llega por el proxy de Cloudflare.
+      useClass: LimitePeticionesGuard,
     },
     // Un cuerpo que no cumple el esquema Zod responde 400 con el motivo, no 500.
     {

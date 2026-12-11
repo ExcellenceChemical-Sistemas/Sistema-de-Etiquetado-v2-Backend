@@ -296,6 +296,12 @@ como control informativo, nunca bloqueante.
   guardada) da `BadRequestException`, y un duplicado da `ConflictException` (P2002 mapeado) con
   mensaje legible.
 
+**Respaldo diario a Backblaze B2** (`.github/workflows/respaldo.yml`, 2:17am hora Perú): `scripts/respaldo/respaldar-base.sh`
+(`pg_dump` de `public`/`auth`/`storage`, verificado, rotación 7 días / 5 semanas / 12 meses) y
+`scripts/respaldo/respaldar-archivos.sh` (`rclone sync` de los buckets `documentos-gestion` y `coas`). Todo se configura con
+secretos de GitHub Actions, no con el `.env`; sin secretos el workflow se salta sin fallar. Configuración, restauración y
+evidencia ISO: `docs/respaldo-b2.md`. Si se suma un bucket con datos que importan, agregarlo a `RESPALDO_BUCKETS`.
+
 ## Global setup (`src/main.ts`)
 
 Global prefix `api`; `ValidationPipe({ whitelist: true, transform: true })` global (DTOs use

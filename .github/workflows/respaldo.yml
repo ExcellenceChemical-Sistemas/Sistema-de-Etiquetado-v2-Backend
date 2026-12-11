@@ -71,7 +71,7 @@ jobs:
             echo "configurado=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         if: steps.config.outputs.configurado == 'true'
 
       - name: Instalar pg_dump y rclone
@@ -95,5 +95,12 @@ jobs:
       # Corre aunque haya fallado la base: que falle una no es motivo para no copiar la otra.
       # El job igual queda en rojo (y llega el correo) si cualquiera de las dos falló.
       - name: Respaldar los archivos
+        id: archivos
         if: ${{ !cancelled() && steps.config.outputs.configurado == 'true' }}
         run: bash scripts/respaldo/respaldar-archivos.sh
+
+      # Copia legible de los documentos de KPIs/ISO (carpetas y nombres como en el sistema). Se
+      # arma a partir del espejo, así que solo corre si el espejo quedó bien en esta corrida.
+      - name: Copia organizada de KPIs/ISO
+        if: ${{ !cancelled() && steps.archivos.outcome == 'success' }}
+        run: bash scripts/respaldo/respaldar-organizado.sh

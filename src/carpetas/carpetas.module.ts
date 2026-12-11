@@ -7,12 +7,15 @@ import { ArchivosService } from './archivos.service';
 import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import { AccesoDocumentosService } from './acceso-documentos.service';
 import { AccesoCarpetaGuard } from '../common/guards/acceso-carpeta.guard';
+import { AniosKpisController } from './anios-kpis.controller';
+import { AniosKpisService } from './anios-kpis.service';
 
 @Module({
-  controllers: [CarpetasController, ArchivosController],
+  controllers: [CarpetasController, ArchivosController, AniosKpisController],
   providers: [
     CarpetasService,
     ArchivosService,
+    AniosKpisService,
     SupabaseStorageService,
     AccesoDocumentosService,
     AccesoCarpetaGuard,

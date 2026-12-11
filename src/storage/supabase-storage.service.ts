@@ -192,17 +192,22 @@ export class SupabaseStorageService {
   }
 
   /**
-   * Copia física un documento a otra carpeta (usado por el traslado
-   * de documentos ISO al clonar un año nuevo). No usa el mismo objeto:
-   * crea uno nuevo e independiente, tal como pide la spec.
+   * Copia física un documento a otra carpeta (usado por el traslado de
+   * documentos ISO al clonar un año nuevo, AniosKpisService). No usa el mismo
+   * objeto: crea uno nuevo e independiente, tal como pide la spec — así
+   * borrar la copia de un año nunca le saca los bytes al otro.
+   *
+   * El nombre sale de `Archivo.nombre`, no del path de origen: el path ya trae
+   * el prefijo `{timestamp}-{uuid}-` y reusarlo los iría apilando año tras año.
    */
   async copiarDocumento(
     pathOrigen: string,
     carpetaDestinoId: number,
     modulo: 'KPIS' | 'ISO',
+    nombreArchivo: string,
   ): Promise<string> {
-    const nombreOriginal = pathOrigen.split('/').pop() ?? 'archivo';
-    const pathDestino = `${modulo.toLowerCase()}/carpeta-${carpetaDestinoId}/${Date.now()}-${randomUUID()}-${nombreOriginal}`;
+    const nombreSaneado = this.sanearNombreArchivo(nombreArchivo);
+    const pathDestino = `${modulo.toLowerCase()}/carpeta-${carpetaDestinoId}/${Date.now()}-${randomUUID()}-${nombreSaneado}`;
 
     const { error } = await this.client.storage
       .from(this.bucketDocumentos)

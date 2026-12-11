@@ -29,7 +29,7 @@ npm run test:e2e         # jest --config ./test/jest-e2e.json
 
 npx prisma migrate dev --name <slug>    # create + apply a migration (elsewhere: npx prisma migrate deploy)
 npx prisma generate                     # regen client into src/generated/prisma (committed!)
-npm run seed:kpis                        # crea el árbol de carpetas KPIs/ISO del año (prisma/seeds/kpis-iso-2026.seed.ts)
+npm run seed:kpis                        # crea el árbol VACÍO de un año (prisma/seeds/kpis-iso-2026.seed.ts); para un año nuevo con los documentos ISO vigentes usar POST /carpetas/anios
 npm run seed:accesos                     # asigna AccesoIndicador/AccesoISO por nombre de usuario (prisma/seeds/accesos-kpis-iso.seed.ts)
 ```
 

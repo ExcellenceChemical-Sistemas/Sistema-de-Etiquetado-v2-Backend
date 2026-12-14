@@ -3,8 +3,7 @@
 // Definición única del árbol de carpetas de un año de KPIs/ISO. La usan el
 // seed (prisma/seeds/kpis-iso-2026.seed.ts) y el clonado de año
 // (AniosKpisService): antes la estructura vivía solo en el seed, y un segundo
-// lugar que la copiara iba a divergir apenas Alice confirme los nombres de los
-// períodos trimestrales/semestrales (pendiente 4 del contexto).
+// lugar que la copiara iba a divergir si cambian los nombres de los períodos.
 import {
   ModuloDocumentos,
   Prisma,
@@ -27,14 +26,17 @@ export const MESES = [
   '12.DICIEMBRE',
 ];
 
-// Placeholder: pendiente de confirmar con Alice (pendiente 4 del contexto).
+// Mismo formato que los meses ("N.NOMBRE"), con los meses que abarca cada
+// período para que no haga falta adivinarlo. Las carpetas de 2026 se crearon
+// con los nombres provisorios ("1er Trimestre"...) y las renombró la migración
+// 20261214130000_nombres_periodos_kpis; si estos cambian, hace falta otra.
 export const TRIMESTRES = [
-  '1er Trimestre',
-  '2do Trimestre',
-  '3er Trimestre',
-  '4to Trimestre',
+  '1.TRIMESTRE (ENE-MAR)',
+  '2.TRIMESTRE (ABR-JUN)',
+  '3.TRIMESTRE (JUL-SEP)',
+  '4.TRIMESTRE (OCT-DIC)',
 ];
-export const SEMESTRES = ['1er Semestre', '2do Semestre'];
+export const SEMESTRES = ['1.SEMESTRE (ENE-JUN)', '2.SEMESTRE (JUL-DIC)'];
 
 export type Periodicidad = 'MENSUAL' | 'TRIMESTRAL' | 'SEMESTRAL';
 

@@ -93,6 +93,20 @@ export function periodosDe(periodicidad: Periodicidad): string[] {
   return SEMESTRES;
 }
 
+/**
+ * Dónde se pueden subir documentos: en KPIs solo en RI y DS (las hojas del
+ * árbol); el año, INDICADORES, los procesos y los períodos solo agrupan
+ * carpetas y un archivo ahí quedaría fuera de lugar. En ISO, la raíz del año
+ * (los documentos vigentes) y Obsoleto.
+ */
+export function carpetaAceptaDocumentos(carpeta: {
+  modulo: ModuloDocumentos | 'KPIS' | 'ISO';
+  tipo: TipoCarpeta | string | null;
+}): boolean {
+  if (carpeta.modulo === ModuloDocumentos.ISO) return true;
+  return carpeta.tipo === TipoCarpeta.RI || carpeta.tipo === TipoCarpeta.DS;
+}
+
 /** Nombres de las dos raíces de un año: así se las encuentra (no hay columna `anio`). */
 export const nombreRaizKpis = (anio: number) => String(anio);
 export const nombreRaizIso = (anio: number) => `ISO-SGC-${anio}`;

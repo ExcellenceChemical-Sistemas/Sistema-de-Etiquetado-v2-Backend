@@ -49,4 +49,12 @@ export class ArchivosController {
     // respuesta sea siempre la misma.
     return { url, esPdfIso: (req as any).esPdfIso === true };
   }
+
+  @Get('archivos/:id/vista-pdf')
+  // Mismo criterio que /url: la vista PDF es otra forma de bajarle el contenido
+  // al navegador, igual que el Word o el Excel en sus visores.
+  @RequiereAccesoCarpeta({ accion: 'descargar', esArchivo: true }) // :id acá es archivoId
+  async obtenerVistaPdf(@Param('id', ParseIntPipe) id: number) {
+    return { url: await this.archivosService.obtenerUrlVistaPdf(id) };
+  }
 }

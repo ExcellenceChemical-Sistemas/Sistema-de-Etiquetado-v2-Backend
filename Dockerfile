@@ -3,7 +3,10 @@ FROM node:22-slim
 # OpenSSL: lo necesita el motor de Prisma en runtime.
 # poppler-utils (pdftoppm) + tesseract-ocr: respaldo para leer fichas de seguridad (FDS)
 # escaneadas sin texto embebido (ver src/productos/ocr-ficha.ts).
-RUN apt-get update && apt-get install -y --no-install-recommends     openssl     ca-certificates     poppler-utils     tesseract-ocr     tesseract-ocr-spa     && rm -rf /var/lib/apt/lists/*
+# libreoffice-impress + fuentes: convierte PowerPoint a PDF para el visor de KPIs/ISO
+# (ver src/carpetas/conversion-pdf.ts). Carlito/Caladea tienen las mismas medidas que
+# Calibri/Cambria, así el texto de las diapositivas no se corre de lugar.
+RUN apt-get update && apt-get install -y --no-install-recommends     openssl     ca-certificates     poppler-utils     tesseract-ocr     tesseract-ocr-spa     libreoffice-impress     fonts-liberation     fonts-dejavu-core     fonts-crosextra-carlito     fonts-crosextra-caladea     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 

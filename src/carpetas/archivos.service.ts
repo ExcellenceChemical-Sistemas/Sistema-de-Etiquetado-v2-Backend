@@ -1,9 +1,16 @@
 // src/carpetas/archivos.service.ts
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  InternalServerErrorException,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import { exigirFirma } from '../common/firma-archivo';
 import { TipoArchivoDocumento } from '../generated/prisma';
+import { convertirAPdf, esConvertible, rutaVistaPdf } from './conversion-pdf';
 
 function inferirTipoArchivo(mimetype: string): TipoArchivoDocumento {
   if (mimetype === 'application/pdf') return TipoArchivoDocumento.PDF;
@@ -26,6 +33,10 @@ function inferirTipoArchivo(mimetype: string): TipoArchivoDocumento {
 
 @Injectable()
 export class ArchivosService {
+  private readonly logger = new Logger(ArchivosService.name);
+  /** Conversiones en curso por storagePath: dos pedidos del mismo archivo esperan la misma. */
+  private readonly convirtiendo = new Map<string, Promise<void>>();
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly storage: SupabaseStorageService,
@@ -56,6 +67,11 @@ export class ArchivosService {
 
     await this.storage.deleteDocumento(archivo.storagePath);
     await this.prisma.archivo.delete({ where: { id: archivoId } });
+    // La vista PDF de un PowerPoint, si la hubo. No bloquea: sin el original y
+    // sin la fila nadie más la puede pedir.
+    if (esConvertible(archivo.nombre)) {
+      await this.storage.deleteDocumento(rutaVistaPdf(archivo.storagePath)).catch(() => undefined);
+    }
   }
 
   async obtenerUrlDescarga(archivoId: number) {
@@ -63,5 +79,45 @@ export class ArchivosService {
     if (!archivo) throw new NotFoundException('Archivo no encontrado');
 
     return this.storage.getSignedUrlDocumento(archivo.storagePath);
+  }
+
+  /**
+   * URL firmada del PDF de un PowerPoint, para verlo en el visor de PDF. La
+   * primera vez lo convierte con LibreOffice y lo guarda junto al original;
+   * las siguientes solo firma el que ya está.
+   */
+  async obtenerUrlVistaPdf(archivoId: number) {
+    const archivo = await this.prisma.archivo.findUnique({ where: { id: archivoId } });
+    if (!archivo) throw new NotFoundException('Archivo no encontrado');
+    if (archivo.tipo !== TipoArchivoDocumento.POWERPOINT || !esConvertible(archivo.nombre)) {
+      throw new BadRequestException('Solo las presentaciones de PowerPoint se ven como PDF');
+    }
+
+    const ruta = rutaVistaPdf(archivo.storagePath);
+    if (!(await this.storage.existeDocumento(ruta))) {
+      let enCurso = this.convirtiendo.get(ruta);
+      if (!enCurso) {
+        enCurso = this.generarVistaPdf(archivo.storagePath, archivo.nombre, ruta).finally(() =>
+          this.convirtiendo.delete(ruta),
+        );
+        this.convirtiendo.set(ruta, enCurso);
+      }
+      await enCurso;
+    }
+    return this.storage.getSignedUrlDocumento(ruta);
+  }
+
+  private async generarVistaPdf(storagePath: string, nombre: string, ruta: string) {
+    const original = await this.storage.descargarDocumento(storagePath);
+    let pdf: Buffer;
+    try {
+      pdf = await convertirAPdf(original, nombre);
+    } catch (e) {
+      this.logger.error(`No se pudo convertir "${nombre}" a PDF: ${(e as Error).message}`);
+      throw new InternalServerErrorException(
+        'No se pudo preparar la presentación para verla. Probá descargarla.',
+      );
+    }
+    await this.storage.subirVistaPdf(ruta, pdf);
   }
 }

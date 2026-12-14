@@ -302,7 +302,7 @@ como control informativo, nunca bloqueante.
 `scripts/respaldo/respaldar-organizado.sh` (copia legible de KPIs/ISO en `documentos-organizados/`, con las carpetas y nombres
 de la base; el plan lo arma `plan_organizado.py`). Todo se configura con
 secretos de GitHub Actions, no con el `.env`; sin secretos el workflow se salta sin fallar. Configuración, restauración y
-evidencia ISO: `docs/respaldo-b2.md`. Si se suma un bucket con datos que importan, agregarlo a `RESPALDO_BUCKETS`.
+evidencia ISO: `docs/respaldo-b2.md`; cada prueba de restauración se anota en `docs/registro-pruebas-restauracion.md`. Si se suma un bucket con datos que importan, agregarlo a `RESPALDO_BUCKETS`.
 
 ## Global setup (`src/main.ts`)
 

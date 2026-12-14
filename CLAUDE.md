@@ -152,6 +152,13 @@ del lote (`fechaVencimientoOrden` + `QR_MARGEN_RETENCION_DIAS`, un año por defe
 cantidad fija de días desde que se imprimió; si el lote no tiene una fecha de vencimiento
 parseable, cae a un plazo fijo desde la impresión (`QR_VIGENCIA_DIAS`, 730 días) como respaldo.
 
+**PowerPoint de KPIs/ISO se ve como PDF.** `GET /archivos/:id/vista-pdf` (misma regla que `/url`: `descargar`)
+devuelve la URL firmada de un PDF convertido con LibreOffice (`carpetas/conversion-pdf.ts`, `soffice --convert-to pdf`,
+de a una conversión por proceso porque usa ~200 MB). La primera vez lo convierte y lo guarda en el mismo bucket como
+`vistas-pdf/<storagePath>.pdf`; después solo lo firma. Borrar el archivo borra su vista. `libreoffice-impress` y las
+fuentes (Carlito/Caladea = medidas de Calibri/Cambria) se instalan en el `Dockerfile`; en local la prueba de conversión
+real se salta si no hay `soffice`. `CONVERSION_PDF_TIMEOUT_MS` (120000) es el tope por conversión.
+
 **Label templates** live in the `agente-impresion` repo (`assets/templates/`), not here.
 `@nestjs/throttler` applies a global 100 req/IP/min limit (`LimitePeticionesGuard`, see `PROXY_TOKEN`).
 

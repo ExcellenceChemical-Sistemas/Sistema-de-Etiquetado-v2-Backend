@@ -191,6 +191,31 @@ export class SupabaseStorageService {
     return data.signedUrl;
   }
 
+  /** Bytes de un documento (para convertir un PowerPoint a PDF, ver conversion-pdf.ts). */
+  async descargarDocumento(path: string): Promise<Buffer> {
+    const { data, error } = await this.client.storage.from(this.bucketDocumentos).download(path);
+    if (error || !data) {
+      throw new InternalServerErrorException(`Error bajando documento: ${error?.message}`);
+    }
+    return Buffer.from(await data.arrayBuffer());
+  }
+
+  async existeDocumento(path: string): Promise<boolean> {
+    const { data, error } = await this.client.storage.from(this.bucketDocumentos).exists(path);
+    if (error) return false;
+    return data === true;
+  }
+
+  /** Guarda (o pisa) el PDF convertido de un documento. */
+  async subirVistaPdf(path: string, pdf: Buffer): Promise<void> {
+    const { error } = await this.client.storage
+      .from(this.bucketDocumentos)
+      .upload(path, pdf, { contentType: 'application/pdf', upsert: true });
+    if (error) {
+      throw new InternalServerErrorException(`Error guardando la vista PDF: ${error.message}`);
+    }
+  }
+
   /**
    * Copia física un documento a otra carpeta (usado por el traslado de
    * documentos ISO al clonar un año nuevo, AniosKpisService). No usa el mismo

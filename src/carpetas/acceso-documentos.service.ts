@@ -193,20 +193,14 @@ export class AccesoDocumentosService {
   }
 
   /**
-   * Reglas de descarga, en orden:
+   * Reglas de descarga (signed URL, `GET /archivos/:id/url`), en orden:
    * 1. `esAdmin` puede siempre.
    * 2. No se descarga lo que no se puede ver — misma disciplina que eliminar
    *    (§1.1 punto 5): `puedeVerArchivo` primero, así un Word de ISO invisible
    *    no se baja ni con `puedeDescargar=true`.
-   * 3. Excepción del PDF de ISO: da true con solo `puedeVer`. NO es un permiso
-   *    de descarga — es que `GET /archivos/:id/url` es la única fuente de la
-   *    signed URL que alimenta el visor propio de ISO, y §1.1 punto 2 dice que
-   *    el PDF (documento oficial aprobado) se ve con `puedeVer`. Exigir
-   *    `puedeDescargar` acá dejaría a esos usuarios sin poder ABRIR el PDF.
-   *    Ojo: una signed URL es una signed URL, así que para estos archivos la
-   *    protección real contra "guardar" es la fase 2 del visor (bloquear
-   *    Ctrl+S / clic derecho), no este guard.
-   * 4. Recién ahí manda el flag `puedeDescargar`.
+   * 3. Recién ahí manda el flag `puedeDescargar`. Sin excepciones: el PDF de ISO
+   *    que se ve sin poder descargarlo ya no pasa por acá (ver `puedeAbrirEnVisor`),
+   *    así quien solo tiene `puedeVer` nunca recibe un enlace que funcione sin sesión.
    */
   async puedeDescargarArchivo(usuario: UsuarioReq, archivoId: number): Promise<boolean> {
     if (usuario.esAdmin) return true;
@@ -215,8 +209,25 @@ export class AccesoDocumentosService {
 
     const r = await this.resolverArchivo(usuario, archivoId);
     if (!r) return false;
+    return r.acceso.puedeDescargar;
+  }
 
-    if (r.esPdfIso) return true; // visor de ISO, ver arriba
+  /**
+   * Abrir en el visor propio (`GET /archivos/:id/contenido`, el backend manda los
+   * bytes con la sesión del usuario). Igual que descargar, con una excepción: el
+   * PDF de ISO (documento oficial aprobado) se abre con solo `puedeVer` (§1.1 punto 2).
+   * Para ese caso el visor bloquea imprimir y guardar; es un disuasivo, porque lo que
+   * llega al navegador se puede capturar, pero ya no hay una URL reutilizable.
+   */
+  async puedeAbrirEnVisor(usuario: UsuarioReq, archivoId: number): Promise<boolean> {
+    if (usuario.esAdmin) return true;
+
+    if (!(await this.puedeVerArchivo(usuario, archivoId))) return false;
+
+    const r = await this.resolverArchivo(usuario, archivoId);
+    if (!r) return false;
+
+    if (r.esPdfIso) return true;
     return r.acceso.puedeDescargar;
   }
 

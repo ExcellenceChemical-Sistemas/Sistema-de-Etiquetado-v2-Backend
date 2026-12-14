@@ -108,6 +108,9 @@ loads the mirror row with `permisos` + `accesosIndicador` + `accesoIso`, and att
   folder wins; KPIS access is tied to a `proceso`, ISO access to the whole ISO concept
   (`AccesoIndicador` / `AccesoISO` tables). Special hardcoded rules live in the service, not tables:
   ISO "Obsoleto" folders and any ISO PDF are edit-total only.
+  File actions: `ver`, `abrir` (in-app viewer: `GET /archivos/:id/contenido` streams the PDF bytes behind the session;
+  same as `descargar` except an ISO PDF opens with `puedeVer`) and `descargar` (`GET /archivos/:id/url`, the signed URL —
+  strictly `puedeDescargar`, since a signed URL works without a session).
 - Admin-only user routes: `EsAdminGuard`.
 - **Deactivated accounts.** `Usuario.activo=false` (set by `PATCH /usuarios/:id/activo`, admin only,
   never on oneself) keeps the row and its history but `SupabaseAuthGuard` answers 403 with

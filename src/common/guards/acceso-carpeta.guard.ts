@@ -71,8 +71,8 @@ export class AccesoCarpetaGuard implements CanActivate {
    * que aplica las reglas cerradas de §1.1:
    * - punto 1: un PDF dentro de ISO no se elimina ni con `puedeEliminar=true` (salvo esAdmin).
    * - punto 2: en ISO, Word/Excel/PowerPoint solo se ven con `puedeEditar`; el PDF alcanza con `puedeVer`.
-   * `descargar` aplica el flag `puedeDescargar`, con la excepción del PDF de ISO
-   * (su signed URL alimenta el visor propio, no una descarga — ver el service).
+   * `descargar` aplica el flag `puedeDescargar` sin excepciones; `abrir` (visor propio)
+   * es igual salvo el PDF de ISO, que se abre con `puedeVer` — ver el service.
    */
   private async verificarAccionArchivo(
     usuario: UsuarioReq,
@@ -83,6 +83,8 @@ export class AccesoCarpetaGuard implements CanActivate {
     switch (accion) {
       case 'ver':
         return this.accesoDocumentos.puedeVerArchivo(usuario, archivoId);
+      case 'abrir':
+        return this.accesoDocumentos.puedeAbrirEnVisor(usuario, archivoId);
       case 'descargar':
         return this.accesoDocumentos.puedeDescargarArchivo(usuario, archivoId);
       case 'eliminar':
@@ -97,6 +99,7 @@ export class AccesoCarpetaGuard implements CanActivate {
   private verificarAccionCarpeta(acceso: AccesoEfectivo, accion: AccionCarpeta) {
     const mapa: Record<AccionCarpeta, boolean> = {
       ver: acceso.puedeVer,
+      abrir: acceso.puedeDescargar, // a nivel carpeta no hay visor: vale como descargar
       descargar: acceso.puedeDescargar,
       crear: acceso.puedeCrear,
       editar: acceso.puedeEditar,

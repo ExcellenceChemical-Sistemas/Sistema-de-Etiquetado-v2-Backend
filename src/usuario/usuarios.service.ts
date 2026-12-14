@@ -31,7 +31,8 @@ export type AccionAuditoria =
   | 'PERMISOS_ACTUALIZADOS'
   | 'ROL_KPIS_ASIGNADO'
   | 'ROL_KPIS_QUITADO'
-  | 'ACCESOS_KPIS_ISO_ACTUALIZADOS';
+  | 'ACCESOS_KPIS_ISO_ACTUALIZADOS'
+  | 'ENLACE_RECUPERACION_GENERADO';
 
 /** "ver/descargar/..." con las acciones marcadas de un acceso de KPIs/ISO. */
 function accionesDocumento(a: {
@@ -436,6 +437,53 @@ export class UsuariosService {
         `El usuario se eliminó del sistema pero no de Supabase Auth: ${error.message}`,
       );
     }
+  }
+
+  /**
+   * Genera un enlace para que el usuario elija una contraseña nueva, sin mandar
+   * ningún correo: el admin lo copia y se lo pasa (WhatsApp, en persona). Es la
+   * salida cuando el correo de "olvidé mi contraseña" no llega.
+   *
+   * Usa `generateLink` de Supabase (no envía nada) y arma el mismo enlace que la
+   * plantilla "Reset Password" (`/restablecer-password?token_hash=...&type=recovery`),
+   * así nunca apunta a `*.supabase.co`, que desde algunas redes de Perú no abre.
+   * Vale una sola vez y vence con el mismo plazo que el del correo.
+   *
+   * Quien tiene el enlace puede entrar a esa cuenta: por eso es solo de admin y
+   * siempre queda en la auditoría (sin el enlace, que nunca se guarda ni se loguea).
+   */
+  async generarEnlaceRecuperacion(usuarioId: number, solicitanteId: number) {
+    if (usuarioId === solicitanteId) {
+      throw new BadRequestException('Para tu propia cuenta usá "Cambiar contraseña" en Mi cuenta');
+    }
+
+    const usuario = await this.prisma.usuario.findUnique({ where: { id: usuarioId } });
+    if (!usuario) throw new NotFoundException('Usuario no encontrado');
+    if (!usuario.activo) {
+      throw new BadRequestException('La cuenta está desactivada: reactivala antes de generar el enlace');
+    }
+
+    const frontend = (process.env.FRONTEND_URL ?? '').trim().replace(/\/+$/, '');
+    if (!frontend) {
+      throw new InternalServerErrorException('Falta FRONTEND_URL en el servidor: no se puede armar el enlace');
+    }
+
+    const { data: auth, error: errorUsuario } = await supabaseAdmin.auth.admin.getUserById(usuario.supabaseUserId);
+    const email = auth?.user?.email;
+    if (errorUsuario || !email) {
+      throw new InternalServerErrorException('No se encontró la cuenta de este usuario en Supabase Auth');
+    }
+
+    const { data, error } = await supabaseAdmin.auth.admin.generateLink({ type: 'recovery', email });
+    const tokenHash = data?.properties?.hashed_token;
+    if (error || !tokenHash) {
+      this.logger.error(`No se pudo generar el enlace de recuperación del usuario ${usuarioId}: ${error?.message}`);
+      throw new InternalServerErrorException('No se pudo generar el enlace. Probá de nuevo en un momento');
+    }
+
+    await this.registrar('ENLACE_RECUPERACION_GENERADO', solicitanteId, usuario);
+    const parametros = new URLSearchParams({ token_hash: tokenHash, type: 'recovery' });
+    return { enlace: `${frontend}/restablecer-password?${parametros.toString()}` };
   }
 
   /**

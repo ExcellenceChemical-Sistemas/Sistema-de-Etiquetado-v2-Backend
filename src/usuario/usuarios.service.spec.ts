@@ -1,11 +1,19 @@
 // `usuarios.service` importa el cliente de Supabase, que se instancia al cargar
 // el modulo y necesita SUPABASE_URL/KEY. Nada de lo que se prueba aca lo usa.
 const mockDeleteUser = jest.fn();
+const mockGetUserById = jest.fn();
+const mockGenerateLink = jest.fn();
 const mockUpload = jest.fn();
 const mockRemove = jest.fn();
 jest.mock('../infrastructure/supabase/supabase-admin.client', () => ({
   supabaseAdmin: {
-    auth: { admin: { deleteUser: (...a: unknown[]) => mockDeleteUser(...a) } },
+    auth: {
+      admin: {
+        deleteUser: (...a: unknown[]) => mockDeleteUser(...a),
+        getUserById: (...a: unknown[]) => mockGetUserById(...a),
+        generateLink: (...a: unknown[]) => mockGenerateLink(...a),
+      },
+    },
     storage: {
       from: () => ({
         upload: (...a: unknown[]) => mockUpload(...a),
@@ -16,7 +24,7 @@ jest.mock('../infrastructure/supabase/supabase-admin.client', () => ({
   },
 }));
 
-import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma';
 import { UsuariosService } from './usuarios.service';
 
@@ -184,6 +192,81 @@ describe('actualizarActivo', () => {
 
     await expect(servicio.actualizarActivo(99, false, 1)).rejects.toBeInstanceOf(NotFoundException);
     expect(update).not.toHaveBeenCalled();
+  });
+});
+
+describe('generarEnlaceRecuperacion', () => {
+  const FRONTEND_ORIGINAL = process.env.FRONTEND_URL;
+
+  function preparar(usuario: any = { ...USUARIO, activo: true, supabaseUserId: 'uuid-6' }) {
+    const ctx = crearServicio();
+    ctx.prisma.usuario.findUnique.mockResolvedValue(usuario);
+    return ctx;
+  }
+
+  beforeEach(() => {
+    process.env.FRONTEND_URL = 'https://gestion.test/';
+    mockGetUserById.mockReset().mockResolvedValue({ data: { user: { email: 'willy@empresa.test' } }, error: null });
+    mockGenerateLink
+      .mockReset()
+      .mockResolvedValue({ data: { properties: { hashed_token: 'abc123', action_link: 'https://x.supabase.co/auth/v1/verify' } }, error: null });
+  });
+
+  afterAll(() => {
+    process.env.FRONTEND_URL = FRONTEND_ORIGINAL;
+  });
+
+  it('arma el enlace hacia el frontend con token_hash, no el de supabase.co', async () => {
+    const { servicio } = preparar();
+    const r = await servicio.generarEnlaceRecuperacion(6, 1);
+
+    expect(r.enlace).toBe('https://gestion.test/restablecer-password?token_hash=abc123&type=recovery');
+    expect(r.enlace).not.toContain('supabase.co');
+    expect(mockGetUserById).toHaveBeenCalledWith('uuid-6');
+    expect(mockGenerateLink).toHaveBeenCalledWith({ type: 'recovery', email: 'willy@empresa.test' });
+  });
+
+  it('queda en la auditoría, sin guardar el enlace', async () => {
+    const { servicio, registrar } = preparar();
+    await servicio.generarEnlaceRecuperacion(6, 1);
+
+    expect(registrar).toHaveBeenCalledTimes(1);
+    const data = (registrar.mock.calls[0] as any)[0].data;
+    expect(data).toMatchObject({ accion: 'ENLACE_RECUPERACION_GENERADO', actorId: 1, objetivoId: 6 });
+    expect(JSON.stringify(data)).not.toContain('abc123');
+  });
+
+  it('no se puede para la propia cuenta', async () => {
+    const { servicio } = preparar();
+    await expect(servicio.generarEnlaceRecuperacion(1, 1)).rejects.toBeInstanceOf(BadRequestException);
+    expect(mockGenerateLink).not.toHaveBeenCalled();
+  });
+
+  it('usuario inexistente → NotFound', async () => {
+    const { servicio } = preparar(null);
+    await expect(servicio.generarEnlaceRecuperacion(99, 1)).rejects.toBeInstanceOf(NotFoundException);
+    expect(mockGenerateLink).not.toHaveBeenCalled();
+  });
+
+  it('cuenta desactivada → BadRequest, sin generar nada', async () => {
+    const { servicio, registrar } = preparar({ ...USUARIO, activo: false, supabaseUserId: 'uuid-6' });
+    await expect(servicio.generarEnlaceRecuperacion(6, 1)).rejects.toBeInstanceOf(BadRequestException);
+    expect(mockGenerateLink).not.toHaveBeenCalled();
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('sin FRONTEND_URL no genera el token', async () => {
+    process.env.FRONTEND_URL = '';
+    const { servicio } = preparar();
+    await expect(servicio.generarEnlaceRecuperacion(6, 1)).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(mockGenerateLink).not.toHaveBeenCalled();
+  });
+
+  it('si Supabase falla no deja registro de auditoría', async () => {
+    mockGenerateLink.mockResolvedValueOnce({ data: { properties: null }, error: { message: 'boom' } });
+    const { servicio, registrar } = preparar();
+    await expect(servicio.generarEnlaceRecuperacion(6, 1)).rejects.toBeInstanceOf(InternalServerErrorException);
+    expect(registrar).not.toHaveBeenCalled();
   });
 });
 

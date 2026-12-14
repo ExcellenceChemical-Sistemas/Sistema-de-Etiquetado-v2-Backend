@@ -116,6 +116,11 @@ loads the mirror row with `permisos` + `accesosIndicador` + `accesoIso`, and att
   they have labels, pedidos or files). Every deactivate/reactivate/delete/permission change (also giving/removing `esAdminKpis` and saving someone's KPIs/ISO accesses) writes a
   `RegistroAuditoria` row (no foreign keys, names copied, so it survives deleting either user); read it with
   `GET /usuarios/auditoria` (admin only). A failure to write it never blocks the action itself.
+- **Recovery link without email.** `POST /usuarios/:id/enlace-recuperacion` (admin only, not for oneself nor a
+  deactivated account) calls Supabase `auth.admin.generateLink({ type: 'recovery' })` — which sends nothing — and
+  returns `${FRONTEND_URL}/restablecer-password?token_hash=…&type=recovery`, the same link the "Reset Password"
+  template builds (never `*.supabase.co`). The admin copies it to the user; it is single-use and expires like the
+  email one. Audited as `ENLACE_RECUPERACION_GENERADO` (the link itself is never stored or logged).
 - **Second factor (TOTP).** `SupabaseAuthGuard` also calls `evaluarMfa` (`src/common/auth/mfa.ts`): if `getUser().factors`
   has a *verified* factor, the JWT's `aal` claim must be `aal2`, else 403 `code: 'MFA_REQUERIDO'` — enforcement is here,
   not just in the frontend, otherwise a password-only session could call the API directly. `EXIGIR_MFA_ADMIN=true` also

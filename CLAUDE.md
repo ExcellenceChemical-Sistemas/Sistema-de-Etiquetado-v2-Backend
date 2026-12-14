@@ -113,7 +113,7 @@ loads the mirror row with `permisos` + `accesosIndicador` + `accesoIso`, and att
   never on oneself) keeps the row and its history but `SupabaseAuthGuard` answers 403 with
   `code: 'CUENTA_DESACTIVADA'` — the frontend keys off that code to sign the user out. Who/when is in
   `desactivadoPorId`/`desactivadoEn`. It is the way out for users `DELETE /usuarios/:id` refuses (409:
-  they have labels, pedidos or files). Every deactivate/reactivate/delete/permission change writes a
+  they have labels, pedidos or files). Every deactivate/reactivate/delete/permission change (also giving/removing `esAdminKpis` and saving someone's KPIs/ISO accesses) writes a
   `RegistroAuditoria` row (no foreign keys, names copied, so it survives deleting either user); read it with
   `GET /usuarios/auditoria` (admin only). A failure to write it never blocks the action itself.
 - **Second factor (TOTP).** `SupabaseAuthGuard` also calls `evaluarMfa` (`src/common/auth/mfa.ts`): if `getUser().factors`

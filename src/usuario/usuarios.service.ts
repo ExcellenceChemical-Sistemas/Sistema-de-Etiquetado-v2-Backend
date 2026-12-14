@@ -54,16 +54,44 @@ function accionesDocumento(a: {
     .join('/');
 }
 
-/** Resumen legible de los accesos de KPIs/ISO asignados, para la auditoría. */
-export function resumenAccesosKpisIso(dto: ActualizarAccesosKpisIsoDto): string {
-  const partes = dto.accesosIndicador
-    .map((a) => ({ nombre: a.proceso as string, acciones: accionesDocumento(a) }))
-    .filter((p) => p.acciones);
-  if (dto.accesoIso) {
-    const acciones = accionesDocumento(dto.accesoIso);
+/**
+ * Resumen legible de los accesos de KPIs/ISO, para la auditoría. Ordenado por
+ * proceso (ISO al final) para poder comparar el antes y el después como texto.
+ */
+export function resumenAccesosKpisIso(accesos: {
+  accesosIndicador: (Parameters<typeof accionesDocumento>[0] & { proceso: string })[];
+  accesoIso: Parameters<typeof accionesDocumento>[0] | null;
+}): string {
+  const partes = accesos.accesosIndicador
+    .map((a) => ({ nombre: a.proceso, acciones: accionesDocumento(a) }))
+    .filter((p) => p.acciones)
+    .sort((a, b) => a.nombre.localeCompare(b.nombre));
+  if (accesos.accesoIso) {
+    const acciones = accionesDocumento(accesos.accesoIso);
     if (acciones) partes.push({ nombre: 'ISO', acciones });
   }
   return partes.map((p) => `${p.nombre}: ${p.acciones}`).join('; ') || 'sin accesos';
+}
+
+/** Resumen legible de los permisos por módulo, ordenado por recurso (mismo motivo). */
+export function resumenPermisos(
+  permisos: { recurso: string; puedeVer: boolean; puedeCrear: boolean; puedeEditar: boolean; puedeEliminar: boolean }[],
+): string {
+  return (
+    permisos
+      .filter((p) => p.puedeVer || p.puedeCrear || p.puedeEditar || p.puedeEliminar)
+      .map((p) => {
+        const acciones = [
+          p.puedeVer && 'ver',
+          p.puedeCrear && 'crear',
+          p.puedeEditar && 'editar',
+          p.puedeEliminar && 'eliminar',
+        ].filter(Boolean);
+        return `${p.recurso}: ${acciones.join('/')}`;
+      })
+      .sort()
+      .join('; ') || 'sin permisos'
+  );
 }
 
 const AVATAR_BUCKET = 'avatars';
@@ -220,6 +248,7 @@ export class UsuariosService {
   ) {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
+      include: { permisos: true },
     });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
 
@@ -238,24 +267,12 @@ export class UsuariosService {
       });
     });
 
-    const resumen = permisos
-      .filter((p) => p.puedeVer || p.puedeCrear || p.puedeEditar || p.puedeEliminar)
-      .map((p) => {
-        const acciones = [
-          p.puedeVer && 'ver',
-          p.puedeCrear && 'crear',
-          p.puedeEditar && 'editar',
-          p.puedeEliminar && 'eliminar',
-        ].filter(Boolean);
-        return `${p.recurso}: ${acciones.join('/')}`;
-      })
-      .join('; ');
-    await this.registrar(
-      'PERMISOS_ACTUALIZADOS',
-      solicitanteId,
-      usuario,
-      resumen || 'sin permisos',
-    );
+    // El diálogo de permisos guarda todo junto: solo se anota si algo cambió de verdad.
+    const antes = resumenPermisos(usuario.permisos ?? []);
+    const despues = resumenPermisos(permisos);
+    if (antes !== despues) {
+      await this.registrar('PERMISOS_ACTUALIZADOS', solicitanteId, usuario, despues);
+    }
     return resultado;
   }
 
@@ -329,6 +346,7 @@ export class UsuariosService {
   ) {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
+      include: { accesosIndicador: true, accesoIso: true },
     });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
 
@@ -361,7 +379,15 @@ export class UsuariosService {
       });
     });
 
-    await this.registrar('ACCESOS_KPIS_ISO_ACTUALIZADOS', solicitanteId, usuario, resumenAccesosKpisIso(dto));
+    // Mismo criterio que actualizarPermisos: guardar sin cambios no deja registro.
+    const antes = resumenAccesosKpisIso({
+      accesosIndicador: usuario.accesosIndicador ?? [],
+      accesoIso: usuario.accesoIso ?? null,
+    });
+    const despues = resumenAccesosKpisIso(dto);
+    if (antes !== despues) {
+      await this.registrar('ACCESOS_KPIS_ISO_ACTUALIZADOS', solicitanteId, usuario, despues);
+    }
     return resultado;
   }
 

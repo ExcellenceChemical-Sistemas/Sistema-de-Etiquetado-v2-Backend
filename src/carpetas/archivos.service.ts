@@ -11,6 +11,7 @@ import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import { exigirFirma } from '../common/firma-archivo';
 import { TipoArchivoDocumento } from '../generated/prisma';
 import { convertirAPdf, esConvertible, rutaVistaPdf } from './conversion-pdf';
+import { carpetaAceptaDocumentos } from './estructura-anual';
 
 function inferirTipoArchivo(mimetype: string): TipoArchivoDocumento {
   if (mimetype === 'application/pdf') return TipoArchivoDocumento.PDF;
@@ -45,6 +46,11 @@ export class ArchivosService {
   async subir(carpetaId: number, file: Express.Multer.File, usuarioId: number) {
     const carpeta = await this.prisma.carpeta.findUnique({ where: { id: carpetaId } });
     if (!carpeta) throw new NotFoundException('Carpeta no encontrada');
+    if (!carpetaAceptaDocumentos(carpeta)) {
+      throw new BadRequestException(
+        'En esta carpeta no se suben documentos: entrá a RI o DS del período que corresponde',
+      );
+    }
 
     const tipo = inferirTipoArchivo(file.mimetype);
     exigirFirma(file);

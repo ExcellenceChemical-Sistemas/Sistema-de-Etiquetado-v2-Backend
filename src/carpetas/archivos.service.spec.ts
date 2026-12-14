@@ -100,3 +100,43 @@ describe('ArchivosService.obtenerUrlVistaPdf', () => {
     expect(storage.deleteDocumento).toHaveBeenCalledWith(VISTA);
   });
 });
+
+describe('ArchivosService.subir: solo en carpetas que aceptan documentos', () => {
+  const PDF = {
+    originalname: 'reporte.pdf',
+    mimetype: 'application/pdf',
+    buffer: Buffer.from('%PDF-1.7 contenido'),
+    size: 18,
+  } as Express.Multer.File;
+
+  function armarSubida(carpeta: object) {
+    const prisma = {
+      carpeta: { findUnique: jest.fn().mockResolvedValue(carpeta) },
+      archivo: { create: jest.fn().mockImplementation(({ data }) => Promise.resolve(data)) },
+    };
+    const storage = { uploadDocumento: jest.fn().mockResolvedValue('kpis/carpeta-9/x.pdf') };
+    const service = new ArchivosService(prisma as never, storage as never);
+    return { service, prisma, storage };
+  }
+
+  it.each([['ANIO'], ['PROCESO'], ['PERIODO'], [null]])(
+    'rechaza una carpeta de KPIs de tipo %s sin subir nada',
+    async (tipo) => {
+      const { service, storage, prisma } = armarSubida({ id: 9, modulo: 'KPIS', tipo });
+      await expect(service.subir(9, PDF, 1)).rejects.toBeInstanceOf(BadRequestException);
+      expect(storage.uploadDocumento).not.toHaveBeenCalled();
+      expect(prisma.archivo.create).not.toHaveBeenCalled();
+    },
+  );
+
+  it.each([
+    ['KPIS', 'RI'],
+    ['KPIS', 'DS'],
+    ['ISO', 'ANIO'],
+    ['ISO', 'OBSOLETO'],
+  ])('acepta %s/%s', async (modulo, tipo) => {
+    const { service, storage } = armarSubida({ id: 9, modulo, tipo });
+    await expect(service.subir(9, PDF, 1)).resolves.toMatchObject({ nombre: 'reporte.pdf' });
+    expect(storage.uploadDocumento).toHaveBeenCalled();
+  });
+});

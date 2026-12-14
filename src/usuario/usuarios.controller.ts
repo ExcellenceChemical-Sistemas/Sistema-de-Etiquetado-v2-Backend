@@ -101,6 +101,14 @@ export class UsuariosController {
     return { success: true, data: usuario };
   }
 
+  // Enlace para elegir contraseña nueva sin depender del correo: el admin lo copia y lo pasa.
+  @Post(':id/enlace-recuperacion')
+  @UseGuards(SupabaseAuthGuard, EsAdminGuard)
+  async generarEnlaceRecuperacion(@Param('id', ParseIntPipe) id: number, @Req() req: any) {
+    const data = await this.usuariosService.generarEnlaceRecuperacion(id, req.usuario.id);
+    return { success: true, data };
+  }
+
   @Delete(':id')
   @UseGuards(SupabaseAuthGuard, EsAdminGuard)
   async eliminar(@Param('id', ParseIntPipe) id: number, @Req() req: any) {

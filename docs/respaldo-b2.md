@@ -110,4 +110,6 @@ Que el paso de la base falle no impide que se copien los archivos, ni al revés.
   archivos.
 - **Actions → Respaldo diario a B2**: historial de corridas con su resumen (GitHub lo guarda 90
   días).
-- Pendiente según el plan: la **prueba de restauración** en un entorno aparte y su registro escrito.
+- **Pruebas de restauración** (cada 6 meses o tras un cambio grande):
+  [`registro-pruebas-restauracion.md`](registro-pruebas-restauracion.md). Última: 2026-12-14,
+  58/58 tablas verificadas.

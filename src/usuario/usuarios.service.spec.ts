@@ -30,6 +30,7 @@ import { UsuariosService } from './usuarios.service';
  */
 
 const USUARIO = { id: 6, nombre: 'willy', esAdmin: false, esAdminKpis: false };
+const NADA = { puedeVer: false, puedeDescargar: false, puedeAdjuntar: false, puedeEditar: false, puedeEliminar: false };
 
 function crearServicio() {
   const update = jest.fn(() => Promise.resolve(USUARIO));
@@ -237,15 +238,14 @@ describe('auditoría', () => {
   it('cambiar accesos de KPIs/ISO registra quién y un resumen', async () => {
     const { servicio, registrar, prisma } = crearServicio();
     prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
-    const nada = { puedeVer: false, puedeDescargar: false, puedeAdjuntar: false, puedeEditar: false, puedeEliminar: false };
     await servicio.actualizarAccesosKpisIso(
       6,
       {
         accesosIndicador: [
-          { proceso: 'COMERCIAL', ...nada, puedeVer: true, puedeAdjuntar: true },
-          { proceso: 'COMPRAS', ...nada },
+          { proceso: 'COMERCIAL', ...NADA, puedeVer: true, puedeAdjuntar: true },
+          { proceso: 'COMPRAS', ...NADA },
         ],
-        accesoIso: { ...nada, puedeVer: true, gestionaObsoleto: true },
+        accesoIso: { ...NADA, puedeVer: true, gestionaObsoleto: true },
       } as any,
       2,
     );
@@ -258,9 +258,51 @@ describe('auditoría', () => {
   it('quitar todos los accesos de KPIs/ISO también queda registrado', async () => {
     const { servicio, registrar, prisma } = crearServicio();
     prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
+    prisma.usuario.findUnique.mockResolvedValue({
+      ...USUARIO,
+      accesosIndicador: [],
+      accesoIso: { ...NADA, puedeVer: true },
+    });
     await servicio.actualizarAccesosKpisIso(6, { accesosIndicador: [], accesoIso: null }, 2);
 
     expect((registrar.mock.calls[0][0] as any).data.detalle).toBe('sin accesos');
+  });
+
+  it('guardar los mismos accesos de KPIs/ISO no registra nada, aunque vengan en otro orden', async () => {
+    const { servicio, registrar, prisma } = crearServicio();
+    prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
+    prisma.usuario.findUnique.mockResolvedValue({
+      ...USUARIO,
+      accesosIndicador: [
+        { id: 1, usuarioId: 6, proceso: 'SGC', ...NADA, puedeVer: true },
+        { id: 2, usuarioId: 6, proceso: 'COMERCIAL', ...NADA, puedeVer: true },
+      ],
+      accesoIso: null,
+    });
+    await servicio.actualizarAccesosKpisIso(
+      6,
+      {
+        accesosIndicador: [
+          { proceso: 'COMERCIAL', ...NADA, puedeVer: true },
+          { proceso: 'SGC', ...NADA, puedeVer: true },
+          { proceso: 'RRHH', ...NADA },
+        ],
+        accesoIso: null,
+      } as any,
+      2,
+    );
+
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('guardar los mismos permisos no registra nada', async () => {
+    const { servicio, registrar, prisma } = crearServicio();
+    prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
+    const lotes = { recurso: 'LOTES', puedeVer: true, puedeCrear: false, puedeEditar: false, puedeEliminar: false };
+    prisma.usuario.findUnique.mockResolvedValue({ ...USUARIO, permisos: [{ id: 9, usuarioId: 6, ...lotes }] });
+    await servicio.actualizarPermisos(6, [lotes] as any, 1);
+
+    expect(registrar).not.toHaveBeenCalled();
   });
 
   it('si el registro falla, la acción principal igual se completa', async () => {

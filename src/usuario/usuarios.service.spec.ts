@@ -46,7 +46,7 @@ function crearServicio() {
 describe('actualizarRolKpis — acceso minimo en la respuesta', () => {
   it('no usa include: no arrastra permisos, accesosIndicador ni accesoIso', async () => {
     const { servicio, update } = crearServicio();
-    await servicio.actualizarRolKpis(6, { esAdminKpis: true });
+    await servicio.actualizarRolKpis(6, { esAdminKpis: true }, 1);
 
     const args = update.mock.calls[0][0] as any;
     expect(args.include).toBeUndefined();
@@ -55,7 +55,7 @@ describe('actualizarRolKpis — acceso minimo en la respuesta', () => {
 
   it('el select no expone permisos, accesos ni supabaseUserId', async () => {
     const { servicio, update } = crearServicio();
-    await servicio.actualizarRolKpis(6, { esAdminKpis: true });
+    await servicio.actualizarRolKpis(6, { esAdminKpis: true }, 1);
 
     const campos = Object.keys((update.mock.calls[0][0] as any).select);
     expect(campos).not.toContain('permisos');
@@ -66,7 +66,7 @@ describe('actualizarRolKpis — acceso minimo en la respuesta', () => {
 
   it('devuelve lo necesario para refrescar la lista de usuarios', async () => {
     const { servicio, update } = crearServicio();
-    await servicio.actualizarRolKpis(6, { esAdminKpis: true });
+    await servicio.actualizarRolKpis(6, { esAdminKpis: true }, 1);
 
     const campos = Object.keys((update.mock.calls[0][0] as any).select);
     expect(campos.sort()).toEqual([
@@ -213,6 +213,54 @@ describe('auditoría', () => {
     const data = (registrar.mock.calls[0][0] as any).data;
     expect(data).toMatchObject({ accion: 'PERMISOS_ACTUALIZADOS', actorId: 1, objetivoId: 6 });
     expect(data.detalle).toBe('LOTES: ver/crear'); // el recurso sin ninguna acción no aparece
+  });
+
+  it('dar y quitar el rol de Admin de KPIs deja su registro', async () => {
+    const { servicio, registrar, prisma } = crearServicio();
+    await servicio.actualizarRolKpis(6, { esAdminKpis: true }, 1);
+    prisma.usuario.findUnique.mockResolvedValue({ ...USUARIO, esAdminKpis: true });
+    await servicio.actualizarRolKpis(6, { esAdminKpis: false }, 1);
+
+    expect(registrar.mock.calls.map((c) => (c[0] as any).data)).toEqual([
+      expect.objectContaining({ accion: 'ROL_KPIS_ASIGNADO', actorId: 1, objetivoId: 6 }),
+      expect.objectContaining({ accion: 'ROL_KPIS_QUITADO', actorId: 1, objetivoId: 6 }),
+    ]);
+  });
+
+  it('guardar el rol sin cambiarlo no registra nada', async () => {
+    const { servicio, registrar } = crearServicio();
+    await servicio.actualizarRolKpis(6, { esAdminKpis: false }, 1); // USUARIO ya tiene false
+
+    expect(registrar).not.toHaveBeenCalled();
+  });
+
+  it('cambiar accesos de KPIs/ISO registra quién y un resumen', async () => {
+    const { servicio, registrar, prisma } = crearServicio();
+    prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
+    const nada = { puedeVer: false, puedeDescargar: false, puedeAdjuntar: false, puedeEditar: false, puedeEliminar: false };
+    await servicio.actualizarAccesosKpisIso(
+      6,
+      {
+        accesosIndicador: [
+          { proceso: 'COMERCIAL', ...nada, puedeVer: true, puedeAdjuntar: true },
+          { proceso: 'COMPRAS', ...nada },
+        ],
+        accesoIso: { ...nada, puedeVer: true, gestionaObsoleto: true },
+      } as any,
+      2,
+    );
+
+    const data = (registrar.mock.calls[0][0] as any).data;
+    expect(data).toMatchObject({ accion: 'ACCESOS_KPIS_ISO_ACTUALIZADOS', actorId: 2, objetivoId: 6 });
+    expect(data.detalle).toBe('COMERCIAL: ver/adjuntar; ISO: ver/obsoleto'); // el proceso sin acciones no aparece
+  });
+
+  it('quitar todos los accesos de KPIs/ISO también queda registrado', async () => {
+    const { servicio, registrar, prisma } = crearServicio();
+    prisma.$transaction = jest.fn(() => Promise.resolve(USUARIO));
+    await servicio.actualizarAccesosKpisIso(6, { accesosIndicador: [], accesoIso: null }, 2);
+
+    expect((registrar.mock.calls[0][0] as any).data.detalle).toBe('sin accesos');
   });
 
   it('si el registro falla, la acción principal igual se completa', async () => {

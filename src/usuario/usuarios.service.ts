@@ -28,7 +28,43 @@ export type AccionAuditoria =
   | 'USUARIO_DESACTIVADO'
   | 'USUARIO_REACTIVADO'
   | 'USUARIO_ELIMINADO'
-  | 'PERMISOS_ACTUALIZADOS';
+  | 'PERMISOS_ACTUALIZADOS'
+  | 'ROL_KPIS_ASIGNADO'
+  | 'ROL_KPIS_QUITADO'
+  | 'ACCESOS_KPIS_ISO_ACTUALIZADOS';
+
+/** "ver/descargar/..." con las acciones marcadas de un acceso de KPIs/ISO. */
+function accionesDocumento(a: {
+  puedeVer: boolean;
+  puedeDescargar: boolean;
+  puedeAdjuntar: boolean;
+  puedeEditar: boolean;
+  puedeEliminar: boolean;
+  gestionaObsoleto?: boolean;
+}): string {
+  return [
+    a.puedeVer && 'ver',
+    a.puedeDescargar && 'descargar',
+    a.puedeAdjuntar && 'adjuntar',
+    a.puedeEditar && 'editar',
+    a.puedeEliminar && 'eliminar',
+    a.gestionaObsoleto && 'obsoleto',
+  ]
+    .filter(Boolean)
+    .join('/');
+}
+
+/** Resumen legible de los accesos de KPIs/ISO asignados, para la auditoría. */
+export function resumenAccesosKpisIso(dto: ActualizarAccesosKpisIsoDto): string {
+  const partes = dto.accesosIndicador
+    .map((a) => ({ nombre: a.proceso as string, acciones: accionesDocumento(a) }))
+    .filter((p) => p.acciones);
+  if (dto.accesoIso) {
+    const acciones = accionesDocumento(dto.accesoIso);
+    if (acciones) partes.push({ nombre: 'ISO', acciones });
+  }
+  return partes.map((p) => `${p.nombre}: ${p.acciones}`).join('; ') || 'sin accesos';
+}
 
 const AVATAR_BUCKET = 'avatars';
 const AVATAR_MAX_BYTES = 2 * 1024 * 1024;
@@ -228,17 +264,22 @@ export class UsuariosService {
    * gestionar accesos ajenos — NO otorga acceso propio al contenido de KPIs/ISO,
    * eso se sigue asignando por separado con actualizarAccesosKpisIso().
    */
-  async actualizarRolKpis(usuarioId: number, dto: ActualizarRolKpisDto) {
+  async actualizarRolKpis(usuarioId: number, dto: ActualizarRolKpisDto, solicitanteId: number) {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
     });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
 
-    return this.prisma.usuario.update({
+    const resultado = await this.prisma.usuario.update({
       where: { id: usuarioId },
       data: { esAdminKpis: dto.esAdminKpis },
       select: SELECT_ROL_KPIS,
     });
+    // Solo si cambió: volver a guardar el mismo valor no es un movimiento.
+    if (usuario.esAdminKpis !== dto.esAdminKpis) {
+      await this.registrar(dto.esAdminKpis ? 'ROL_KPIS_ASIGNADO' : 'ROL_KPIS_QUITADO', solicitanteId, usuario);
+    }
+    return resultado;
   }
 
   /** Refrigerio del usuario, en minutos desde medianoche — ver comentario en schema.prisma. */
@@ -284,13 +325,14 @@ export class UsuariosService {
   async actualizarAccesosKpisIso(
     usuarioId: number,
     dto: ActualizarAccesosKpisIsoDto,
+    solicitanteId: number,
   ) {
     const usuario = await this.prisma.usuario.findUnique({
       where: { id: usuarioId },
     });
     if (!usuario) throw new NotFoundException('Usuario no encontrado');
 
-    return this.prisma.$transaction(async (tx) => {
+    const resultado = await this.prisma.$transaction(async (tx) => {
       await tx.accesoIndicador.deleteMany({ where: { usuarioId } });
 
       if (dto.accesosIndicador.length > 0) {
@@ -318,6 +360,9 @@ export class UsuariosService {
         select: SELECT_ACCESOS_KPIS_ISO,
       });
     });
+
+    await this.registrar('ACCESOS_KPIS_ISO_ACTUALIZADOS', solicitanteId, usuario, resumenAccesosKpisIso(dto));
+    return resultado;
   }
 
   /**

@@ -122,9 +122,9 @@ export class UsuariosController {
   // A propósito NO usa EsAdminKpisGuard — el Admin de KPIs no reparte su propio rol.
   @Patch(':id/rol-kpis')
   @UseGuards(SupabaseAuthGuard, EsAdminGuard)
-  async actualizarRolKpis(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+  async actualizarRolKpis(@Param('id', ParseIntPipe) id: number, @Body() body: unknown, @Req() req: any) {
     const dto: ActualizarRolKpisDto = actualizarRolKpisSchema.parse(body);
-    const usuario = await this.usuariosService.actualizarRolKpis(id, dto);
+    const usuario = await this.usuariosService.actualizarRolKpis(id, dto, req.usuario.id);
     return { success: true, data: usuario };
   }
 
@@ -140,9 +140,9 @@ export class UsuariosController {
 
   @Patch(':id/accesos-kpis-iso')
   @UseGuards(SupabaseAuthGuard, EsAdminKpisGuard)
-  async actualizarAccesosKpisIso(@Param('id', ParseIntPipe) id: number, @Body() body: unknown) {
+  async actualizarAccesosKpisIso(@Param('id', ParseIntPipe) id: number, @Body() body: unknown, @Req() req: any) {
     const dto: ActualizarAccesosKpisIsoDto = actualizarAccesosKpisIsoSchema.parse(body);
-    const usuario = await this.usuariosService.actualizarAccesosKpisIso(id, dto);
+    const usuario = await this.usuariosService.actualizarAccesosKpisIso(id, dto, req.usuario.id);
     return { success: true, data: usuario };
   }
 }

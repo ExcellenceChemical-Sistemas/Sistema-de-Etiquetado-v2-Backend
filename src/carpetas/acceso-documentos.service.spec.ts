@@ -131,9 +131,10 @@ describe('AccesoDocumentosService — reglas de archivo (§1.1)', () => {
       await expect(servicio.puedeDescargarArchivo(willy, 7)).resolves.toBe(true);
     });
 
-    it('excepción del visor: un PDF de ISO se sirve con puedeVer aunque puedeDescargar sea false', async () => {
+    it('un PDF de ISO con solo puedeVer NO se descarga (no recibe la signed URL)', async () => {
       const s = crearServicio({ iso: { puedeDescargar: false } });
-      await expect(s.puedeDescargarArchivo(willy, 3)).resolves.toBe(true);
+      await expect(s.puedeVerArchivo(willy, 3)).resolves.toBe(true);
+      await expect(s.puedeDescargarArchivo(willy, 3)).resolves.toBe(false);
     });
 
     it('no se descarga lo que no se puede ver, ni con puedeDescargar en true', async () => {
@@ -146,6 +147,30 @@ describe('AccesoDocumentosService — reglas de archivo (§1.1)', () => {
       const s = crearServicio({ iso: { puedeDescargar: false }, indicador: { puedeDescargar: false } });
       await expect(s.puedeDescargarArchivo(admin, 7)).resolves.toBe(true);
       await expect(s.puedeDescargarArchivo(admin, 99)).resolves.toBe(true);
+    });
+  });
+
+  describe('puedeAbrirEnVisor — GET /archivos/:id/contenido', () => {
+    it('un PDF de ISO se abre con puedeVer aunque puedeDescargar sea false', async () => {
+      const s = crearServicio({ iso: { puedeDescargar: false } });
+      await expect(s.puedeAbrirEnVisor(willy, 3)).resolves.toBe(true);
+    });
+
+    it('en KPIS abrir exige puedeDescargar, igual que descargar', async () => {
+      const sin = crearServicio({ indicador: { puedeDescargar: false } });
+      await expect(sin.puedeAbrirEnVisor(willy, 7)).resolves.toBe(false);
+      await expect(servicio.puedeAbrirEnVisor(willy, 7)).resolves.toBe(true);
+    });
+
+    it('no se abre lo que no se puede ver', async () => {
+      const s = crearServicio({ iso: { puedeDescargar: true } });
+      await expect(s.puedeAbrirEnVisor(willy, 99)).resolves.toBe(false); // Word de ISO sin puedeEditar
+    });
+
+    it('esAdmin abre siempre', async () => {
+      const s = crearServicio({ iso: { puedeDescargar: false }, indicador: { puedeDescargar: false } });
+      await expect(s.puedeAbrirEnVisor(admin, 3)).resolves.toBe(true);
+      await expect(s.puedeAbrirEnVisor(admin, 99)).resolves.toBe(true);
     });
   });
 });

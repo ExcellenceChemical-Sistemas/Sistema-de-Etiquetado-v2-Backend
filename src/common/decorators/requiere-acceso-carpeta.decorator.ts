@@ -1,7 +1,11 @@
 // src/common/decorators/requiere-acceso-carpeta.decorator.ts
 import { SetMetadata } from '@nestjs/common';
 
-export type AccionCarpeta = 'ver' | 'descargar' | 'crear' | 'editar' | 'eliminar';
+/**
+ * `abrir`: mostrar un archivo en el visor propio. Es lo mismo que `descargar` salvo
+ * para el PDF de ISO, que se abre con solo `puedeVer` (ver puedeAbrirEnVisor).
+ */
+export type AccionCarpeta = 'ver' | 'abrir' | 'descargar' | 'crear' | 'editar' | 'eliminar';
 
 export const ACCESO_CARPETA_KEY = 'accesoCarpetaRequerido';
 

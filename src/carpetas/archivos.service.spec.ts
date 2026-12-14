@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   InternalServerErrorException,
+  NotFoundException,
 } from '@nestjs/common';
 import { ArchivosService } from './archivos.service';
 import { convertirAPdf } from './conversion-pdf';
@@ -39,6 +40,31 @@ function armar(archivo: object | null = PPTX, vistaExiste = false) {
   const service = new ArchivosService(prisma as never, storage as never);
   return { service, prisma, storage };
 }
+
+describe('ArchivosService.obtenerContenidoPdf', () => {
+  const PDF = { id: 3, nombre: 'Manual de calidad.pdf', tipo: 'PDF', storagePath: 'iso/carpeta-3/1-abc-Manual.pdf' };
+
+  it('devuelve los bytes del PDF desde Storage, sin firmar ninguna URL', async () => {
+    const { service, storage } = armar(PDF);
+    await expect(service.obtenerContenidoPdf(3)).resolves.toEqual({
+      nombre: 'Manual de calidad.pdf',
+      contenido: Buffer.from('pptx'),
+    });
+    expect(storage.descargarDocumento).toHaveBeenCalledWith(PDF.storagePath);
+    expect(storage.getSignedUrlDocumento).not.toHaveBeenCalled();
+  });
+
+  it('rechaza lo que no es PDF (Word, Excel y PowerPoint van por /url)', async () => {
+    const { service, storage } = armar(PPTX);
+    await expect(service.obtenerContenidoPdf(7)).rejects.toBeInstanceOf(BadRequestException);
+    expect(storage.descargarDocumento).not.toHaveBeenCalled();
+  });
+
+  it('archivo inexistente → NotFound', async () => {
+    const { service } = armar(null);
+    await expect(service.obtenerContenidoPdf(99)).rejects.toBeInstanceOf(NotFoundException);
+  });
+});
 
 describe('ArchivosService.obtenerUrlVistaPdf', () => {
   beforeEach(() => {

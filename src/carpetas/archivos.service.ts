@@ -88,6 +88,21 @@ export class ArchivosService {
   }
 
   /**
+   * Bytes de un PDF para el visor propio. Los sirve el backend (con la sesión del
+   * usuario) en vez de entregar una URL firmada de Storage, que cualquiera podía
+   * copiar de la pestaña Network y abrir sin sesión mientras no venciera.
+   * Solo PDF: Word, Excel y PowerPoint se ven con `puedeDescargar` y siguen por /url.
+   */
+  async obtenerContenidoPdf(archivoId: number): Promise<{ nombre: string; contenido: Buffer }> {
+    const archivo = await this.prisma.archivo.findUnique({ where: { id: archivoId } });
+    if (!archivo) throw new NotFoundException('Archivo no encontrado');
+    if (archivo.tipo !== TipoArchivoDocumento.PDF) {
+      throw new BadRequestException('Solo los PDF se abren por esta vía');
+    }
+    return { nombre: archivo.nombre, contenido: await this.storage.descargarDocumento(archivo.storagePath) };
+  }
+
+  /**
    * URL firmada del PDF de un PowerPoint, para verlo en el visor de PDF. La
    * primera vez lo convierte con LibreOffice y lo guarda junto al original;
    * las siguientes solo firma el que ya está.

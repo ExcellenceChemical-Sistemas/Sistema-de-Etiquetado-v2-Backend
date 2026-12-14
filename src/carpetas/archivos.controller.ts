@@ -1,7 +1,7 @@
 // src/carpetas/archivos.controller.ts
 import {
   Controller, Post, Delete, Get, Param, ParseIntPipe,
-  UploadedFile, UseGuards, UseInterceptors, Req,
+  UploadedFile, UseGuards, UseInterceptors, Req, StreamableFile, Header,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
@@ -34,20 +34,29 @@ export class ArchivosController {
   }
 
   @Get('archivos/:id/url')
-  // 'descargar' y no 'ver': este endpoint entrega la signed URL, que es la
-  // descarga misma. `puedeDescargarArchivo` chequea `puedeVerArchivo` primero,
-  // así que exigir 'descargar' implica también 'ver' — no hace falta encadenar
-  // dos decorators (y el metadata no lo permitiría: es una sola acción).
+  // La signed URL ES la descarga: funciona sin sesión hasta que vence, así que
+  // solo la recibe quien tiene `puedeDescargar` (o esAdmin). El PDF de ISO que se
+  // ve sin poder descargarlo va por /contenido.
   @RequiereAccesoCarpeta({ accion: 'descargar', esArchivo: true }) // :id acá es archivoId
   async obtenerUrl(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
     const url = await this.archivosService.obtenerUrlDescarga(id);
-    // esPdfIso ya lo dejó AccesoCarpetaGuard al resolver el acceso, así que no
-    // hace falta volver a consultar. No cumple ninguna función de autorización
-    // (el guard ya bloqueó lo que no correspondía): le sirve al frontend para
-    // saber que este archivo va por el visor propio de ISO y no por descarga
-    // directa. El `=== true` normaliza el undefined para que la forma de la
-    // respuesta sea siempre la misma.
+    // Informativo para el frontend (el guard ya autorizó). `=== true` normaliza el undefined.
     return { url, esPdfIso: (req as any).esPdfIso === true };
+  }
+
+  @Get('archivos/:id/contenido')
+  // Bytes del PDF para el visor propio, detrás de la sesión: no hay enlace que se
+  // pueda copiar y abrir en otro lado. 'abrir' = 'descargar' salvo el PDF de ISO,
+  // que alcanza con 'ver' (ver puedeAbrirEnVisor).
+  @RequiereAccesoCarpeta({ accion: 'abrir', esArchivo: true }) // :id acá es archivoId
+  @Header('Cache-Control', 'private, no-store') // que no quede guardado en la caché del navegador
+  async obtenerContenido(@Param('id', ParseIntPipe) id: number) {
+    const { nombre, contenido } = await this.archivosService.obtenerContenidoPdf(id);
+    return new StreamableFile(contenido, {
+      type: 'application/pdf',
+      disposition: `inline; filename*=UTF-8''${encodeURIComponent(nombre)}`,
+      length: contenido.length,
+    });
   }
 
   @Get('archivos/:id/vista-pdf')

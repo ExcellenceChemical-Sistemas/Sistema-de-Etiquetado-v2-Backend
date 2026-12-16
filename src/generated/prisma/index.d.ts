@@ -10611,6 +10611,8 @@ export namespace Prisma {
     fechaVencimientoOrden: Date | null
     coaUrl: string | null
     detalle: string | null
+    fechaEsMuestreo: boolean | null
+    sinVencimiento: boolean | null
     productoId: number | null
     fabricanteId: number | null
     createdAt: Date | null
@@ -10625,6 +10627,8 @@ export namespace Prisma {
     fechaVencimientoOrden: Date | null
     coaUrl: string | null
     detalle: string | null
+    fechaEsMuestreo: boolean | null
+    sinVencimiento: boolean | null
     productoId: number | null
     fabricanteId: number | null
     createdAt: Date | null
@@ -10639,6 +10643,8 @@ export namespace Prisma {
     fechaVencimientoOrden: number
     coaUrl: number
     detalle: number
+    fechaEsMuestreo: number
+    sinVencimiento: number
     productoId: number
     fabricanteId: number
     createdAt: number
@@ -10667,6 +10673,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: true
     coaUrl?: true
     detalle?: true
+    fechaEsMuestreo?: true
+    sinVencimiento?: true
     productoId?: true
     fabricanteId?: true
     createdAt?: true
@@ -10681,6 +10689,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: true
     coaUrl?: true
     detalle?: true
+    fechaEsMuestreo?: true
+    sinVencimiento?: true
     productoId?: true
     fabricanteId?: true
     createdAt?: true
@@ -10695,6 +10705,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: true
     coaUrl?: true
     detalle?: true
+    fechaEsMuestreo?: true
+    sinVencimiento?: true
     productoId?: true
     fabricanteId?: true
     createdAt?: true
@@ -10796,6 +10808,8 @@ export namespace Prisma {
     fechaVencimientoOrden: Date | null
     coaUrl: string | null
     detalle: string | null
+    fechaEsMuestreo: boolean
+    sinVencimiento: boolean
     productoId: number
     fabricanteId: number
     createdAt: Date
@@ -10829,6 +10843,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: boolean
     coaUrl?: boolean
     detalle?: boolean
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId?: boolean
     fabricanteId?: boolean
     createdAt?: boolean
@@ -10847,6 +10863,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: boolean
     coaUrl?: boolean
     detalle?: boolean
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId?: boolean
     fabricanteId?: boolean
     createdAt?: boolean
@@ -10863,6 +10881,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: boolean
     coaUrl?: boolean
     detalle?: boolean
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId?: boolean
     fabricanteId?: boolean
     createdAt?: boolean
@@ -10879,13 +10899,15 @@ export namespace Prisma {
     fechaVencimientoOrden?: boolean
     coaUrl?: boolean
     detalle?: boolean
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId?: boolean
     fabricanteId?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type LoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "numeroLote" | "fechaFabricacion" | "fechaVencimiento" | "fechaVencimientoOrden" | "coaUrl" | "detalle" | "productoId" | "fabricanteId" | "createdAt" | "updatedAt", ExtArgs["result"]["lote"]>
+  export type LoteOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "numeroLote" | "fechaFabricacion" | "fechaVencimiento" | "fechaVencimientoOrden" | "coaUrl" | "detalle" | "fechaEsMuestreo" | "sinVencimiento" | "productoId" | "fabricanteId" | "createdAt" | "updatedAt", ExtArgs["result"]["lote"]>
   export type LoteInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     producto?: boolean | ProductoDefaultArgs<ExtArgs>
     fabricante?: boolean | FabricanteDefaultArgs<ExtArgs>
@@ -10916,6 +10938,8 @@ export namespace Prisma {
       fechaVencimientoOrden: Date | null
       coaUrl: string | null
       detalle: string | null
+      fechaEsMuestreo: boolean
+      sinVencimiento: boolean
       productoId: number
       fabricanteId: number
       createdAt: Date
@@ -11353,6 +11377,8 @@ export namespace Prisma {
     readonly fechaVencimientoOrden: FieldRef<"Lote", 'DateTime'>
     readonly coaUrl: FieldRef<"Lote", 'String'>
     readonly detalle: FieldRef<"Lote", 'String'>
+    readonly fechaEsMuestreo: FieldRef<"Lote", 'Boolean'>
+    readonly sinVencimiento: FieldRef<"Lote", 'Boolean'>
     readonly productoId: FieldRef<"Lote", 'Int'>
     readonly fabricanteId: FieldRef<"Lote", 'Int'>
     readonly createdAt: FieldRef<"Lote", 'DateTime'>
@@ -27542,6 +27568,8 @@ export namespace Prisma {
     fechaVencimientoOrden: 'fechaVencimientoOrden',
     coaUrl: 'coaUrl',
     detalle: 'detalle',
+    fechaEsMuestreo: 'fechaEsMuestreo',
+    sinVencimiento: 'sinVencimiento',
     productoId: 'productoId',
     fabricanteId: 'fabricanteId',
     createdAt: 'createdAt',
@@ -28490,6 +28518,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: DateTimeNullableFilter<"Lote"> | Date | string | null
     coaUrl?: StringNullableFilter<"Lote"> | string | null
     detalle?: StringNullableFilter<"Lote"> | string | null
+    fechaEsMuestreo?: BoolFilter<"Lote"> | boolean
+    sinVencimiento?: BoolFilter<"Lote"> | boolean
     productoId?: IntFilter<"Lote"> | number
     fabricanteId?: IntFilter<"Lote"> | number
     createdAt?: DateTimeFilter<"Lote"> | Date | string
@@ -28507,6 +28537,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: SortOrderInput | SortOrder
     coaUrl?: SortOrderInput | SortOrder
     detalle?: SortOrderInput | SortOrder
+    fechaEsMuestreo?: SortOrder
+    sinVencimiento?: SortOrder
     productoId?: SortOrder
     fabricanteId?: SortOrder
     createdAt?: SortOrder
@@ -28528,6 +28560,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: DateTimeNullableFilter<"Lote"> | Date | string | null
     coaUrl?: StringNullableFilter<"Lote"> | string | null
     detalle?: StringNullableFilter<"Lote"> | string | null
+    fechaEsMuestreo?: BoolFilter<"Lote"> | boolean
+    sinVencimiento?: BoolFilter<"Lote"> | boolean
     productoId?: IntFilter<"Lote"> | number
     fabricanteId?: IntFilter<"Lote"> | number
     createdAt?: DateTimeFilter<"Lote"> | Date | string
@@ -28545,6 +28579,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: SortOrderInput | SortOrder
     coaUrl?: SortOrderInput | SortOrder
     detalle?: SortOrderInput | SortOrder
+    fechaEsMuestreo?: SortOrder
+    sinVencimiento?: SortOrder
     productoId?: SortOrder
     fabricanteId?: SortOrder
     createdAt?: SortOrder
@@ -28567,6 +28603,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: DateTimeNullableWithAggregatesFilter<"Lote"> | Date | string | null
     coaUrl?: StringNullableWithAggregatesFilter<"Lote"> | string | null
     detalle?: StringNullableWithAggregatesFilter<"Lote"> | string | null
+    fechaEsMuestreo?: BoolWithAggregatesFilter<"Lote"> | boolean
+    sinVencimiento?: BoolWithAggregatesFilter<"Lote"> | boolean
     productoId?: IntWithAggregatesFilter<"Lote"> | number
     fabricanteId?: IntWithAggregatesFilter<"Lote"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Lote"> | Date | string
@@ -30267,6 +30305,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     producto: ProductoCreateNestedOneWithoutLotesInput
@@ -30282,6 +30322,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId: number
     fabricanteId: number
     createdAt?: Date | string
@@ -30296,6 +30338,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     producto?: ProductoUpdateOneRequiredWithoutLotesNestedInput
@@ -30311,6 +30355,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     productoId?: IntFieldUpdateOperationsInput | number
     fabricanteId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -30326,6 +30372,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId: number
     fabricanteId: number
     createdAt?: Date | string
@@ -30339,6 +30387,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -30351,6 +30401,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     productoId?: IntFieldUpdateOperationsInput | number
     fabricanteId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -32217,6 +32269,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: SortOrder
     coaUrl?: SortOrder
     detalle?: SortOrder
+    fechaEsMuestreo?: SortOrder
+    sinVencimiento?: SortOrder
     productoId?: SortOrder
     fabricanteId?: SortOrder
     createdAt?: SortOrder
@@ -32237,6 +32291,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: SortOrder
     coaUrl?: SortOrder
     detalle?: SortOrder
+    fechaEsMuestreo?: SortOrder
+    sinVencimiento?: SortOrder
     productoId?: SortOrder
     fabricanteId?: SortOrder
     createdAt?: SortOrder
@@ -32251,6 +32307,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: SortOrder
     coaUrl?: SortOrder
     detalle?: SortOrder
+    fechaEsMuestreo?: SortOrder
+    sinVencimiento?: SortOrder
     productoId?: SortOrder
     fabricanteId?: SortOrder
     createdAt?: SortOrder
@@ -36459,6 +36517,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     producto: ProductoCreateNestedOneWithoutLotesInput
@@ -36473,6 +36533,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -36516,6 +36578,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: DateTimeNullableFilter<"Lote"> | Date | string | null
     coaUrl?: StringNullableFilter<"Lote"> | string | null
     detalle?: StringNullableFilter<"Lote"> | string | null
+    fechaEsMuestreo?: BoolFilter<"Lote"> | boolean
+    sinVencimiento?: BoolFilter<"Lote"> | boolean
     productoId?: IntFilter<"Lote"> | number
     fabricanteId?: IntFilter<"Lote"> | number
     createdAt?: DateTimeFilter<"Lote"> | Date | string
@@ -36604,6 +36668,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     fabricante: FabricanteCreateNestedOneWithoutLotesInput
@@ -36618,6 +36684,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     fabricanteId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -36943,6 +37011,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     createdAt?: Date | string
     updatedAt?: Date | string
     producto: ProductoCreateNestedOneWithoutLotesInput
@@ -36957,6 +37027,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId: number
     fabricanteId: number
     createdAt?: Date | string
@@ -37090,6 +37162,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     producto?: ProductoUpdateOneRequiredWithoutLotesNestedInput
@@ -37104,6 +37178,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     productoId?: IntFieldUpdateOperationsInput | number
     fabricanteId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40521,6 +40597,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     productoId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40533,6 +40611,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     producto?: ProductoUpdateOneRequiredWithoutLotesNestedInput
@@ -40547,6 +40627,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     productoId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40561,6 +40643,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     productoId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40673,6 +40757,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: Date | string | null
     coaUrl?: string | null
     detalle?: string | null
+    fechaEsMuestreo?: boolean
+    sinVencimiento?: boolean
     fabricanteId: number
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -40685,6 +40771,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     fabricante?: FabricanteUpdateOneRequiredWithoutLotesNestedInput
@@ -40699,6 +40787,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     fabricanteId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -40713,6 +40803,8 @@ export namespace Prisma {
     fechaVencimientoOrden?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     coaUrl?: NullableStringFieldUpdateOperationsInput | string | null
     detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    fechaEsMuestreo?: BoolFieldUpdateOperationsInput | boolean
+    sinVencimiento?: BoolFieldUpdateOperationsInput | boolean
     fabricanteId?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string

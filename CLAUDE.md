@@ -173,6 +173,10 @@ real se salta si no hay `soffice`. `CONVERSION_PDF_TIMEOUT_MS` (120000) es el to
 **Date handling on `Lote`.** `fechaFabricacion` / `fechaVencimiento` are stored as raw `String`
 exactly as they appear on the COA (formats vary by supplier). `fechaVencimientoOrden` (`Date?`) is
 computed by the service purely for sorting/filtering — never edit it by hand.
+Water-type insumos (agua destilada) have no expiry and a sampling date instead of a fabrication date: `sinVencimiento`
+stores `fechaVencimiento = "NO APLICA"` (`TEXTO_SIN_VENCIMIENTO`, what gets printed) with `fechaVencimientoOrden` null (the
+QR falls back to `QR_VIGENCIA_DIAS`), and `fechaEsMuestreo` makes the agent's templates and the public QR page label the
+first date "F. MUESTREO". Unticking `sinVencimiento` requires a real date.
 
 **Cliente contact authorization.** `Cliente.autorizaContactoEn` (`DateTime?`) records when staff confirmed the client was
 informed and authorizes the use of celular/correo; the API takes `autorizaContacto: boolean` and stores the date

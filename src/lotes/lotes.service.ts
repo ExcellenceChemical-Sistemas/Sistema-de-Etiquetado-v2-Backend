@@ -1,10 +1,13 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma';
 import { PrismaService } from '../prisma/prisma.service';
 import { qrVigente } from '../etiquetas/qr-vigencia';
 import { parsearFechaVencimiento } from '../common/parsear-fecha-vencimiento';
 import { CreateLoteDto } from './dto/create-lote.dto';
 import { UpdateLoteDto } from './dto/update-lote.dto';
+
+// Lo que se guarda (y se imprime) como vencimiento de un lote sin vencimiento.
+export const TEXTO_SIN_VENCIMIENTO = 'NO APLICA';
 
 @Injectable()
 export class LotesService {
@@ -30,6 +33,11 @@ export class LotesService {
   }
 
   async create(dto: CreateLoteDto) {
+    const sinVencimiento = dto.sinVencimiento === true;
+    const fechaVencimiento = dto.fechaVencimiento?.trim() ?? '';
+    if (!sinVencimiento && fechaVencimiento === '') {
+      throw new BadRequestException('Falta la fecha de vencimiento');
+    }
     await this.validarRelaciones(dto.productoId, dto.fabricanteId);
 
     try {
@@ -37,8 +45,10 @@ export class LotesService {
         data: {
           numeroLote: dto.numeroLote.trim(),
           fechaFabricacion: dto.fechaFabricacion.trim(),
-          fechaVencimiento: dto.fechaVencimiento.trim(),
-          fechaVencimientoOrden: parsearFechaVencimiento(dto.fechaVencimiento),
+          fechaVencimiento: sinVencimiento ? TEXTO_SIN_VENCIMIENTO : fechaVencimiento,
+          fechaVencimientoOrden: sinVencimiento ? null : parsearFechaVencimiento(fechaVencimiento),
+          fechaEsMuestreo: dto.fechaEsMuestreo === true,
+          sinVencimiento,
           detalle: dto.detalle === undefined ? null : this.normalizarDetalle(dto.detalle),
           productoId: dto.productoId,
           fabricanteId: dto.fabricanteId,
@@ -68,11 +78,32 @@ export class LotesService {
     return lote;
   }
 
+  // Qué escribir del vencimiento al editar. Con sinVencimiento (pedido ahora o ya
+  // guardado y no desmarcado) se ignora cualquier fecha que llegue.
+  private datosVencimiento(dto: UpdateLoteDto, actualSinVencimiento: boolean) {
+    if (dto.sinVencimiento === true) {
+      return { sinVencimiento: true, fechaVencimiento: TEXTO_SIN_VENCIMIENTO, fechaVencimientoOrden: null };
+    }
+    const quedaSinVencimiento = dto.sinVencimiento === undefined && actualSinVencimiento;
+    if (quedaSinVencimiento) return {};
+    const fecha = dto.fechaVencimiento?.trim() ?? '';
+    if (fecha === '') {
+      // Desmarcar "sin vencimiento" exige poner una fecha real en lugar de "NO APLICA".
+      if (actualSinVencimiento) throw new BadRequestException('Falta la fecha de vencimiento');
+      return dto.sinVencimiento === false ? { sinVencimiento: false } : {};
+    }
+    return {
+      ...(dto.sinVencimiento === false && { sinVencimiento: false }),
+      fechaVencimiento: fecha,
+      fechaVencimientoOrden: parsearFechaVencimiento(fecha),
+    };
+  }
+
   async update(id: number, dto: UpdateLoteDto) {
-    await this.findOne(id);
+    const actual = await this.findOne(id);
+    const vencimiento = this.datosVencimiento(dto, actual.sinVencimiento);
 
     if (dto.productoId || dto.fabricanteId) {
-      const actual = await this.prisma.lote.findUniqueOrThrow({ where: { id } });
       await this.validarRelaciones(
         dto.productoId ?? actual.productoId,
         dto.fabricanteId ?? actual.fabricanteId,
@@ -85,10 +116,8 @@ export class LotesService {
         data: {
           ...(dto.numeroLote && { numeroLote: dto.numeroLote.trim() }),
           ...(dto.fechaFabricacion && { fechaFabricacion: dto.fechaFabricacion.trim() }),
-          ...(dto.fechaVencimiento && {
-            fechaVencimiento: dto.fechaVencimiento.trim(),
-            fechaVencimientoOrden: parsearFechaVencimiento(dto.fechaVencimiento),
-          }),
+          ...vencimiento,
+          ...(dto.fechaEsMuestreo !== undefined && { fechaEsMuestreo: dto.fechaEsMuestreo }),
           // A diferencia de los demás, acá "" es válido: significa borrar el detalle.
           ...(dto.detalle !== undefined && { detalle: this.normalizarDetalle(dto.detalle) }),
           ...(dto.productoId && { productoId: dto.productoId }),

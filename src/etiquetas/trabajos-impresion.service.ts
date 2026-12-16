@@ -18,6 +18,7 @@ interface DatosEtiqueta {
     numeroLote: string;
     fechaFabricacion: string;
     fechaVencimiento: string;
+    fechaEsMuestreo: boolean;
     coaUrl: string | null;
     producto: { nombre: string; codigo: string | null; nfpaSalud: number | null; nfpaInflamabilidad: number | null; nfpaReactividad: number | null };
     fabricante: { nombre: string };
@@ -42,6 +43,9 @@ function datosParaAgente(t: DatosEtiqueta, qrUrl: string | null) {
     fabricante: t.lote.fabricante.nombre,
     fechaFabricacion: t.lote.fechaFabricacion,
     fechaVencimiento: t.lote.fechaVencimiento,
+    // La plantilla rotula la primera fecha "F. MUESTREO" en vez de "F. FABRICACIÓN".
+    // Un agente viejo lo ignora y sigue imprimiendo bien las dos fechas.
+    fechaEsMuestreo: t.lote.fechaEsMuestreo,
     pesoBruto: t.pesoBruto,
     unidadBruto: t.unidadBruto,
     cantidadNeta: t.cantidadNeta,

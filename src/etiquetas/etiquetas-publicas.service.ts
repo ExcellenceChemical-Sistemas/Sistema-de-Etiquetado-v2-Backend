@@ -41,6 +41,8 @@ export class EtiquetasPublicasService {
       fabricante: t.lote.fabricante.nombre,
       fechaFabricacion: t.lote.fechaFabricacion,
       fechaVencimiento: t.lote.fechaVencimiento,
+      fechaEsMuestreo: t.lote.fechaEsMuestreo,
+      sinVencimiento: t.lote.sinVencimiento,
       cantidadNeta: t.cantidadNeta,
       unidadNeta: t.unidadNeta,
       pesoBruto: t.pesoBruto,

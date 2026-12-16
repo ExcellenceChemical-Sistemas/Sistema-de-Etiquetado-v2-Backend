@@ -208,6 +208,12 @@ model Lote {
   // Comentario interno libre (ej: "Lote para Farmacia Universal"). Opcional.
   // Es solo para el equipo: no se expone en la página pública del QR ni en la etiqueta.
   detalle               String?
+  // Insumos como el agua destilada: la primera fecha es la de muestreo del análisis
+  // (no de fabricación) y no hay vencimiento. Cambian el rótulo en la etiqueta y en la
+  // página del QR. Con sinVencimiento, fechaVencimiento guarda "NO APLICA" (lo que se
+  // imprime) y fechaVencimientoOrden queda null.
+  fechaEsMuestreo       Boolean            @default(false)
+  sinVencimiento        Boolean            @default(false)
   productoId            Int
   producto              Producto           @relation(fields: [productoId], references: [id], onDelete: Restrict)
   fabricanteId          Int
@@ -613,7 +619,7 @@ model AccesoISO {
 // ──────────────────────────────────────────
 model RegistroAuditoria {
   id             Int      @id @default(autoincrement())
-  accion         String // USUARIO_DESACTIVADO | USUARIO_REACTIVADO | USUARIO_ELIMINADO | PERMISOS_ACTUALIZADOS
+  accion         String // USUARIO_DESACTIVADO | USUARIO_REACTIVADO | USUARIO_ELIMINADO | PERMISOS_ACTUALIZADOS | ROL_KPIS_ASIGNADO | ROL_KPIS_QUITADO | ACCESOS_KPIS_ISO_ACTUALIZADOS
   actorId        Int?
   actorNombre    String
   objetivoId     Int?

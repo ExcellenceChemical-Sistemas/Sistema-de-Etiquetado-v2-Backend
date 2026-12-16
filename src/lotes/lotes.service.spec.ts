@@ -1,7 +1,7 @@
-import { ConflictException, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, NotFoundException } from '@nestjs/common';
 import { Prisma } from '../generated/prisma';
 import { QR_MARGEN_RETENCION_DIAS } from '../etiquetas/qr-vigencia';
-import { LotesService } from './lotes.service';
+import { LotesService, TEXTO_SIN_VENCIMIENTO } from './lotes.service';
 
 const DIA_MS = 24 * 60 * 60 * 1000;
 const hace = (dias: number) => new Date(Date.now() - dias * DIA_MS);
@@ -145,5 +145,84 @@ describe('detalle — comentario interno del lote', () => {
 
     await servicio.update(1, { numeroLote: 'L-2' });
     expect(prisma.lote.update.mock.calls[1][0].data).not.toHaveProperty('detalle');
+  });
+});
+
+describe('fecha de muestreo y sin vencimiento (ej. agua destilada)', () => {
+  const dtoBase = {
+    numeroLote: 'T090125',
+    fechaFabricacion: '09/01/2025',
+    productoId: 1,
+    fabricanteId: 1,
+  };
+
+  function conUpdate(lote: any) {
+    const r = crearServicio({ lote });
+    r.prisma.lote.update = jest.fn(({ data }: any) => Promise.resolve({ id: 1, ...data }));
+    return r;
+  }
+
+  it('al crear sin vencimiento guarda "NO APLICA", sin fecha de orden, aunque llegue una fecha', async () => {
+    const { servicio, prisma } = crearServicio();
+    await servicio.create({ ...dtoBase, fechaVencimiento: '01/2030', sinVencimiento: true, fechaEsMuestreo: true });
+
+    const data = prisma.lote.create.mock.calls[0][0].data;
+    expect(data.fechaVencimiento).toBe(TEXTO_SIN_VENCIMIENTO);
+    expect(data.fechaVencimientoOrden).toBeNull();
+    expect(data.sinVencimiento).toBe(true);
+    expect(data.fechaEsMuestreo).toBe(true);
+  });
+
+  it('un lote normal queda con las dos marcas en false', async () => {
+    const { servicio, prisma } = crearServicio();
+    await servicio.create({ ...dtoBase, fechaVencimiento: '01/2027' });
+
+    const data = prisma.lote.create.mock.calls[0][0].data;
+    expect(data.sinVencimiento).toBe(false);
+    expect(data.fechaEsMuestreo).toBe(false);
+  });
+
+  it('sin vencimiento ni fecha de vencimiento → BadRequest y no crea', async () => {
+    const { servicio, prisma } = crearServicio();
+    await expect(servicio.create({ ...dtoBase, fechaVencimiento: '  ' })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(prisma.lote.create).not.toHaveBeenCalled();
+  });
+
+  it('al editar, marcar sin vencimiento pisa la fecha con "NO APLICA"', async () => {
+    const { servicio, prisma } = conUpdate({ id: 1, sinVencimiento: false });
+    await servicio.update(1, { sinVencimiento: true, fechaVencimiento: '01/2030' });
+
+    const data = prisma.lote.update.mock.calls[0][0].data;
+    expect(data.fechaVencimiento).toBe(TEXTO_SIN_VENCIMIENTO);
+    expect(data.fechaVencimientoOrden).toBeNull();
+  });
+
+  it('un lote sin vencimiento ignora una fecha suelta si no se desmarca', async () => {
+    const { servicio, prisma } = conUpdate({ id: 1, sinVencimiento: true });
+    await servicio.update(1, { fechaVencimiento: '01/2030' });
+
+    expect(prisma.lote.update.mock.calls[0][0].data).not.toHaveProperty('fechaVencimiento');
+  });
+
+  it('desmarcar sin vencimiento exige una fecha real', async () => {
+    const { servicio, prisma } = conUpdate({ id: 1, sinVencimiento: true });
+    await expect(servicio.update(1, { sinVencimiento: false })).rejects.toBeInstanceOf(BadRequestException);
+    expect(prisma.lote.update).not.toHaveBeenCalled();
+
+    await servicio.update(1, { sinVencimiento: false, fechaVencimiento: '03/2027' });
+    const data = prisma.lote.update.mock.calls[0][0].data;
+    expect(data).toMatchObject({ sinVencimiento: false, fechaVencimiento: '03/2027' });
+    expect(data.fechaVencimientoOrden).toBeInstanceOf(Date);
+  });
+
+  it('al editar, fechaEsMuestreo solo cambia si llega', async () => {
+    const { servicio, prisma } = conUpdate({ id: 1, sinVencimiento: false });
+    await servicio.update(1, { fechaEsMuestreo: true });
+    await servicio.update(1, { numeroLote: 'L-2' });
+
+    expect(prisma.lote.update.mock.calls[0][0].data.fechaEsMuestreo).toBe(true);
+    expect(prisma.lote.update.mock.calls[1][0].data).not.toHaveProperty('fechaEsMuestreo');
   });
 });

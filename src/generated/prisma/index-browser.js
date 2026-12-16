@@ -197,6 +197,8 @@ exports.Prisma.LoteScalarFieldEnum = {
   fechaVencimientoOrden: 'fechaVencimientoOrden',
   coaUrl: 'coaUrl',
   detalle: 'detalle',
+  fechaEsMuestreo: 'fechaEsMuestreo',
+  sinVencimiento: 'sinVencimiento',
   productoId: 'productoId',
   fabricanteId: 'fabricanteId',
   createdAt: 'createdAt',

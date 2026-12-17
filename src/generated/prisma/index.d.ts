@@ -220,6 +220,17 @@ export const TipoArchivoDocumento: {
 
 export type TipoArchivoDocumento = (typeof TipoArchivoDocumento)[keyof typeof TipoArchivoDocumento]
 
+
+export const MotivoObsoleto: {
+  NUEVA_VERSION: 'NUEVA_VERSION',
+  ELIMINADO: 'ELIMINADO',
+  FUSIONADO: 'FUSIONADO',
+  CAMBIO_CODIGO: 'CAMBIO_CODIGO',
+  OTRO: 'OTRO'
+};
+
+export type MotivoObsoleto = (typeof MotivoObsoleto)[keyof typeof MotivoObsoleto]
+
 }
 
 export type Recurso = $Enums.Recurso
@@ -257,6 +268,10 @@ export const ProcesoIndicador: typeof $Enums.ProcesoIndicador
 export type TipoArchivoDocumento = $Enums.TipoArchivoDocumento
 
 export const TipoArchivoDocumento: typeof $Enums.TipoArchivoDocumento
+
+export type MotivoObsoleto = $Enums.MotivoObsoleto
+
+export const MotivoObsoleto: typeof $Enums.MotivoObsoleto
 
 /**
  * ##  Prisma Client ʲˢ
@@ -22975,12 +22990,14 @@ export namespace Prisma {
     id: number | null
     carpetaId: number | null
     subidoPorId: number | null
+    obsoletoPorId: number | null
   }
 
   export type ArchivoSumAggregateOutputType = {
     id: number | null
     carpetaId: number | null
     subidoPorId: number | null
+    obsoletoPorId: number | null
   }
 
   export type ArchivoMinAggregateOutputType = {
@@ -22991,6 +23008,11 @@ export namespace Prisma {
     storagePath: string | null
     subidoPorId: number | null
     fechaSubida: Date | null
+    obsoletoEn: Date | null
+    motivoObsoleto: $Enums.MotivoObsoleto | null
+    detalleObsoleto: string | null
+    obsoletoPorId: number | null
+    obsoletoPorNombre: string | null
   }
 
   export type ArchivoMaxAggregateOutputType = {
@@ -23001,6 +23023,11 @@ export namespace Prisma {
     storagePath: string | null
     subidoPorId: number | null
     fechaSubida: Date | null
+    obsoletoEn: Date | null
+    motivoObsoleto: $Enums.MotivoObsoleto | null
+    detalleObsoleto: string | null
+    obsoletoPorId: number | null
+    obsoletoPorNombre: string | null
   }
 
   export type ArchivoCountAggregateOutputType = {
@@ -23011,6 +23038,11 @@ export namespace Prisma {
     storagePath: number
     subidoPorId: number
     fechaSubida: number
+    obsoletoEn: number
+    motivoObsoleto: number
+    detalleObsoleto: number
+    obsoletoPorId: number
+    obsoletoPorNombre: number
     _all: number
   }
 
@@ -23019,12 +23051,14 @@ export namespace Prisma {
     id?: true
     carpetaId?: true
     subidoPorId?: true
+    obsoletoPorId?: true
   }
 
   export type ArchivoSumAggregateInputType = {
     id?: true
     carpetaId?: true
     subidoPorId?: true
+    obsoletoPorId?: true
   }
 
   export type ArchivoMinAggregateInputType = {
@@ -23035,6 +23069,11 @@ export namespace Prisma {
     storagePath?: true
     subidoPorId?: true
     fechaSubida?: true
+    obsoletoEn?: true
+    motivoObsoleto?: true
+    detalleObsoleto?: true
+    obsoletoPorId?: true
+    obsoletoPorNombre?: true
   }
 
   export type ArchivoMaxAggregateInputType = {
@@ -23045,6 +23084,11 @@ export namespace Prisma {
     storagePath?: true
     subidoPorId?: true
     fechaSubida?: true
+    obsoletoEn?: true
+    motivoObsoleto?: true
+    detalleObsoleto?: true
+    obsoletoPorId?: true
+    obsoletoPorNombre?: true
   }
 
   export type ArchivoCountAggregateInputType = {
@@ -23055,6 +23099,11 @@ export namespace Prisma {
     storagePath?: true
     subidoPorId?: true
     fechaSubida?: true
+    obsoletoEn?: true
+    motivoObsoleto?: true
+    detalleObsoleto?: true
+    obsoletoPorId?: true
+    obsoletoPorNombre?: true
     _all?: true
   }
 
@@ -23152,6 +23201,11 @@ export namespace Prisma {
     storagePath: string
     subidoPorId: number
     fechaSubida: Date
+    obsoletoEn: Date | null
+    motivoObsoleto: $Enums.MotivoObsoleto | null
+    detalleObsoleto: string | null
+    obsoletoPorId: number | null
+    obsoletoPorNombre: string | null
     _count: ArchivoCountAggregateOutputType | null
     _avg: ArchivoAvgAggregateOutputType | null
     _sum: ArchivoSumAggregateOutputType | null
@@ -23181,6 +23235,11 @@ export namespace Prisma {
     storagePath?: boolean
     subidoPorId?: boolean
     fechaSubida?: boolean
+    obsoletoEn?: boolean
+    motivoObsoleto?: boolean
+    detalleObsoleto?: boolean
+    obsoletoPorId?: boolean
+    obsoletoPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23193,6 +23252,11 @@ export namespace Prisma {
     storagePath?: boolean
     subidoPorId?: boolean
     fechaSubida?: boolean
+    obsoletoEn?: boolean
+    motivoObsoleto?: boolean
+    detalleObsoleto?: boolean
+    obsoletoPorId?: boolean
+    obsoletoPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23205,6 +23269,11 @@ export namespace Prisma {
     storagePath?: boolean
     subidoPorId?: boolean
     fechaSubida?: boolean
+    obsoletoEn?: boolean
+    motivoObsoleto?: boolean
+    detalleObsoleto?: boolean
+    obsoletoPorId?: boolean
+    obsoletoPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23217,9 +23286,14 @@ export namespace Prisma {
     storagePath?: boolean
     subidoPorId?: boolean
     fechaSubida?: boolean
+    obsoletoEn?: boolean
+    motivoObsoleto?: boolean
+    detalleObsoleto?: boolean
+    obsoletoPorId?: boolean
+    obsoletoPorNombre?: boolean
   }
 
-  export type ArchivoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "carpetaId" | "nombre" | "tipo" | "storagePath" | "subidoPorId" | "fechaSubida", ExtArgs["result"]["archivo"]>
+  export type ArchivoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "carpetaId" | "nombre" | "tipo" | "storagePath" | "subidoPorId" | "fechaSubida" | "obsoletoEn" | "motivoObsoleto" | "detalleObsoleto" | "obsoletoPorId" | "obsoletoPorNombre", ExtArgs["result"]["archivo"]>
   export type ArchivoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
@@ -23247,6 +23321,16 @@ export namespace Prisma {
       storagePath: string
       subidoPorId: number
       fechaSubida: Date
+      /**
+       * Se llenan al pasar un documento de la raíz de ISO a Obsoleto (null = nunca pasó).
+       * Quién lo pasó va copiado como en RegistroAuditoria, sin FK, para que sobreviva
+       * a que se borre ese usuario.
+       */
+      obsoletoEn: Date | null
+      motivoObsoleto: $Enums.MotivoObsoleto | null
+      detalleObsoleto: string | null
+      obsoletoPorId: number | null
+      obsoletoPorNombre: string | null
     }, ExtArgs["result"]["archivo"]>
     composites: {}
   }
@@ -23679,6 +23763,11 @@ export namespace Prisma {
     readonly storagePath: FieldRef<"Archivo", 'String'>
     readonly subidoPorId: FieldRef<"Archivo", 'Int'>
     readonly fechaSubida: FieldRef<"Archivo", 'DateTime'>
+    readonly obsoletoEn: FieldRef<"Archivo", 'DateTime'>
+    readonly motivoObsoleto: FieldRef<"Archivo", 'MotivoObsoleto'>
+    readonly detalleObsoleto: FieldRef<"Archivo", 'String'>
+    readonly obsoletoPorId: FieldRef<"Archivo", 'Int'>
+    readonly obsoletoPorNombre: FieldRef<"Archivo", 'String'>
   }
     
 
@@ -27745,7 +27834,12 @@ export namespace Prisma {
     tipo: 'tipo',
     storagePath: 'storagePath',
     subidoPorId: 'subidoPorId',
-    fechaSubida: 'fechaSubida'
+    fechaSubida: 'fechaSubida',
+    obsoletoEn: 'obsoletoEn',
+    motivoObsoleto: 'motivoObsoleto',
+    detalleObsoleto: 'detalleObsoleto',
+    obsoletoPorId: 'obsoletoPorId',
+    obsoletoPorNombre: 'obsoletoPorNombre'
   };
 
   export type ArchivoScalarFieldEnum = (typeof ArchivoScalarFieldEnum)[keyof typeof ArchivoScalarFieldEnum]
@@ -28008,6 +28102,20 @@ export namespace Prisma {
    * Reference to a field of type 'TipoArchivoDocumento[]'
    */
   export type ListEnumTipoArchivoDocumentoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TipoArchivoDocumento[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'MotivoObsoleto'
+   */
+  export type EnumMotivoObsoletoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MotivoObsoleto'>
+    
+
+
+  /**
+   * Reference to a field of type 'MotivoObsoleto[]'
+   */
+  export type ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MotivoObsoleto[]'>
     
   /**
    * Deep Input Types
@@ -29486,6 +29594,11 @@ export namespace Prisma {
     storagePath?: StringFilter<"Archivo"> | string
     subidoPorId?: IntFilter<"Archivo"> | number
     fechaSubida?: DateTimeFilter<"Archivo"> | Date | string
+    obsoletoEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    motivoObsoleto?: EnumMotivoObsoletoNullableFilter<"Archivo"> | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
+    obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
+    obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }
@@ -29498,6 +29611,11 @@ export namespace Prisma {
     storagePath?: SortOrder
     subidoPorId?: SortOrder
     fechaSubida?: SortOrder
+    obsoletoEn?: SortOrderInput | SortOrder
+    motivoObsoleto?: SortOrderInput | SortOrder
+    detalleObsoleto?: SortOrderInput | SortOrder
+    obsoletoPorId?: SortOrderInput | SortOrder
+    obsoletoPorNombre?: SortOrderInput | SortOrder
     carpeta?: CarpetaOrderByWithRelationInput
     subidoPor?: UsuarioOrderByWithRelationInput
   }
@@ -29513,6 +29631,11 @@ export namespace Prisma {
     storagePath?: StringFilter<"Archivo"> | string
     subidoPorId?: IntFilter<"Archivo"> | number
     fechaSubida?: DateTimeFilter<"Archivo"> | Date | string
+    obsoletoEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    motivoObsoleto?: EnumMotivoObsoletoNullableFilter<"Archivo"> | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
+    obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
+    obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }, "id">
@@ -29525,6 +29648,11 @@ export namespace Prisma {
     storagePath?: SortOrder
     subidoPorId?: SortOrder
     fechaSubida?: SortOrder
+    obsoletoEn?: SortOrderInput | SortOrder
+    motivoObsoleto?: SortOrderInput | SortOrder
+    detalleObsoleto?: SortOrderInput | SortOrder
+    obsoletoPorId?: SortOrderInput | SortOrder
+    obsoletoPorNombre?: SortOrderInput | SortOrder
     _count?: ArchivoCountOrderByAggregateInput
     _avg?: ArchivoAvgOrderByAggregateInput
     _max?: ArchivoMaxOrderByAggregateInput
@@ -29543,6 +29671,11 @@ export namespace Prisma {
     storagePath?: StringWithAggregatesFilter<"Archivo"> | string
     subidoPorId?: IntWithAggregatesFilter<"Archivo"> | number
     fechaSubida?: DateTimeWithAggregatesFilter<"Archivo"> | Date | string
+    obsoletoEn?: DateTimeNullableWithAggregatesFilter<"Archivo"> | Date | string | null
+    motivoObsoleto?: EnumMotivoObsoletoNullableWithAggregatesFilter<"Archivo"> | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
+    obsoletoPorId?: IntNullableWithAggregatesFilter<"Archivo"> | number | null
+    obsoletoPorNombre?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
   }
 
   export type AccesoIndicadorWhereInput = {
@@ -31320,6 +31453,11 @@ export namespace Prisma {
     tipo: $Enums.TipoArchivoDocumento
     storagePath: string
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
   }
@@ -31332,6 +31470,11 @@ export namespace Prisma {
     storagePath: string
     subidoPorId: number
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type ArchivoUpdateInput = {
@@ -31339,6 +31482,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
   }
@@ -31351,6 +31499,11 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     subidoPorId?: IntFieldUpdateOperationsInput | number
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoCreateManyInput = {
@@ -31361,6 +31514,11 @@ export namespace Prisma {
     storagePath: string
     subidoPorId: number
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type ArchivoUpdateManyMutationInput = {
@@ -31368,6 +31526,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyInput = {
@@ -31378,6 +31541,11 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     subidoPorId?: IntFieldUpdateOperationsInput | number
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccesoIndicadorCreateInput = {
@@ -33011,6 +33179,13 @@ export namespace Prisma {
     not?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel> | $Enums.TipoArchivoDocumento
   }
 
+  export type EnumMotivoObsoletoNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MotivoObsoleto | EnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel> | $Enums.MotivoObsoleto | null
+  }
+
   export type CarpetaScalarRelationFilter = {
     is?: CarpetaWhereInput
     isNot?: CarpetaWhereInput
@@ -33024,12 +33199,18 @@ export namespace Prisma {
     storagePath?: SortOrder
     subidoPorId?: SortOrder
     fechaSubida?: SortOrder
+    obsoletoEn?: SortOrder
+    motivoObsoleto?: SortOrder
+    detalleObsoleto?: SortOrder
+    obsoletoPorId?: SortOrder
+    obsoletoPorNombre?: SortOrder
   }
 
   export type ArchivoAvgOrderByAggregateInput = {
     id?: SortOrder
     carpetaId?: SortOrder
     subidoPorId?: SortOrder
+    obsoletoPorId?: SortOrder
   }
 
   export type ArchivoMaxOrderByAggregateInput = {
@@ -33040,6 +33221,11 @@ export namespace Prisma {
     storagePath?: SortOrder
     subidoPorId?: SortOrder
     fechaSubida?: SortOrder
+    obsoletoEn?: SortOrder
+    motivoObsoleto?: SortOrder
+    detalleObsoleto?: SortOrder
+    obsoletoPorId?: SortOrder
+    obsoletoPorNombre?: SortOrder
   }
 
   export type ArchivoMinOrderByAggregateInput = {
@@ -33050,12 +33236,18 @@ export namespace Prisma {
     storagePath?: SortOrder
     subidoPorId?: SortOrder
     fechaSubida?: SortOrder
+    obsoletoEn?: SortOrder
+    motivoObsoleto?: SortOrder
+    detalleObsoleto?: SortOrder
+    obsoletoPorId?: SortOrder
+    obsoletoPorNombre?: SortOrder
   }
 
   export type ArchivoSumOrderByAggregateInput = {
     id?: SortOrder
     carpetaId?: SortOrder
     subidoPorId?: SortOrder
+    obsoletoPorId?: SortOrder
   }
 
   export type EnumTipoArchivoDocumentoWithAggregatesFilter<$PrismaModel = never> = {
@@ -33066,6 +33258,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel>
     _max?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel>
+  }
+
+  export type EnumMotivoObsoletoNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MotivoObsoleto | EnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMotivoObsoletoNullableWithAggregatesFilter<$PrismaModel> | $Enums.MotivoObsoleto | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
+    _max?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
   }
 
   export type EnumProcesoIndicadorFilter<$PrismaModel = never> = {
@@ -34800,6 +35002,10 @@ export namespace Prisma {
     set?: $Enums.TipoArchivoDocumento
   }
 
+  export type NullableEnumMotivoObsoletoFieldUpdateOperationsInput = {
+    set?: $Enums.MotivoObsoleto | null
+  }
+
   export type CarpetaUpdateOneRequiredWithoutArchivosNestedInput = {
     create?: XOR<CarpetaCreateWithoutArchivosInput, CarpetaUncheckedCreateWithoutArchivosInput>
     connectOrCreate?: CarpetaCreateOrConnectWithoutArchivosInput
@@ -35208,6 +35414,13 @@ export namespace Prisma {
     not?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel> | $Enums.TipoArchivoDocumento
   }
 
+  export type NestedEnumMotivoObsoletoNullableFilter<$PrismaModel = never> = {
+    equals?: $Enums.MotivoObsoleto | EnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel> | $Enums.MotivoObsoleto | null
+  }
+
   export type NestedEnumTipoArchivoDocumentoWithAggregatesFilter<$PrismaModel = never> = {
     equals?: $Enums.TipoArchivoDocumento | EnumTipoArchivoDocumentoFieldRefInput<$PrismaModel>
     in?: $Enums.TipoArchivoDocumento[] | ListEnumTipoArchivoDocumentoFieldRefInput<$PrismaModel>
@@ -35216,6 +35429,16 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel>
     _max?: NestedEnumTipoArchivoDocumentoFilter<$PrismaModel>
+  }
+
+  export type NestedEnumMotivoObsoletoNullableWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: $Enums.MotivoObsoleto | EnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    in?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    notIn?: $Enums.MotivoObsoleto[] | ListEnumMotivoObsoletoFieldRefInput<$PrismaModel> | null
+    not?: NestedEnumMotivoObsoletoNullableWithAggregatesFilter<$PrismaModel> | $Enums.MotivoObsoleto | null
+    _count?: NestedIntNullableFilter<$PrismaModel>
+    _min?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
+    _max?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
   }
 
   export type NestedEnumProcesoIndicadorFilter<$PrismaModel = never> = {
@@ -35455,6 +35678,11 @@ export namespace Prisma {
     tipo: $Enums.TipoArchivoDocumento
     storagePath: string
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
   }
 
@@ -35465,6 +35693,11 @@ export namespace Prisma {
     tipo: $Enums.TipoArchivoDocumento
     storagePath: string
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type ArchivoCreateOrConnectWithoutSubidoPorInput = {
@@ -36074,6 +36307,11 @@ export namespace Prisma {
     storagePath?: StringFilter<"Archivo"> | string
     subidoPorId?: IntFilter<"Archivo"> | number
     fechaSubida?: DateTimeFilter<"Archivo"> | Date | string
+    obsoletoEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    motivoObsoleto?: EnumMotivoObsoletoNullableFilter<"Archivo"> | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
+    obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
+    obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
   }
 
   export type AccesoIndicadorUpsertWithWhereUniqueWithoutUsuarioInput = {
@@ -39243,6 +39481,11 @@ export namespace Prisma {
     tipo: $Enums.TipoArchivoDocumento
     storagePath: string
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
   }
 
@@ -39253,6 +39496,11 @@ export namespace Prisma {
     storagePath: string
     subidoPorId: number
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type ArchivoCreateOrConnectWithoutCarpetaInput = {
@@ -39852,6 +40100,11 @@ export namespace Prisma {
     tipo: $Enums.TipoArchivoDocumento
     storagePath: string
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type AccesoIndicadorCreateManyUsuarioInput = {
@@ -40164,6 +40417,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
   }
 
@@ -40174,6 +40432,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyWithoutSubidoPorInput = {
@@ -40183,6 +40446,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccesoIndicadorUpdateWithoutUsuarioInput = {
@@ -41302,6 +41570,11 @@ export namespace Prisma {
     storagePath: string
     subidoPorId: number
     fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
   }
 
   export type CarpetaUpdateWithoutCarpetaPadreInput = {
@@ -41342,6 +41615,11 @@ export namespace Prisma {
     tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
     storagePath?: StringFieldUpdateOperationsInput | string
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
   }
 
@@ -41352,6 +41630,11 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     subidoPorId?: IntFieldUpdateOperationsInput | number
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyWithoutCarpetaInput = {
@@ -41361,6 +41644,11 @@ export namespace Prisma {
     storagePath?: StringFieldUpdateOperationsInput | string
     subidoPorId?: IntFieldUpdateOperationsInput | number
     fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 

@@ -9,9 +9,11 @@ import {
 import { PrismaService } from '../prisma/prisma.service';
 import { SupabaseStorageService } from '../storage/supabase-storage.service';
 import { exigirFirma } from '../common/firma-archivo';
-import { TipoArchivoDocumento } from '../generated/prisma';
+import { TipoArchivoDocumento, TipoCarpeta } from '../generated/prisma';
 import { convertirAPdf, esConvertible, rutaVistaPdf } from './conversion-pdf';
 import { carpetaAceptaDocumentos } from './estructura-anual';
+import { esRaizIso } from './acceso-documentos.service';
+import { PasarObsoletoDto } from './dto/pasar-obsoleto.dto';
 
 function inferirTipoArchivo(mimetype: string): TipoArchivoDocumento {
   if (mimetype === 'application/pdf') return TipoArchivoDocumento.PDF;
@@ -63,6 +65,46 @@ export class ArchivosService {
         tipo,
         storagePath,
         subidoPorId: usuarioId,
+      },
+    });
+  }
+
+  /**
+   * Mueve un documento vigente de la raíz de ISO a la carpeta Obsoleto de su año.
+   * Es el mismo archivo (mismo storagePath, mismo `subidoPor` y `fechaSubida`): solo
+   * cambia de carpeta y guarda motivo, quién y cuándo. El permiso lo valida el guard
+   * (`puedePasarAObsoleto`); acá se revalida que siga en la raíz por si dos personas
+   * lo pasan a la vez.
+   */
+  async pasarAObsoleto(
+    archivoId: number,
+    dto: PasarObsoletoDto,
+    usuario: { id: number; nombre: string },
+  ) {
+    const archivo = await this.prisma.archivo.findUnique({
+      where: { id: archivoId },
+      include: { carpeta: true },
+    });
+    if (!archivo) throw new NotFoundException('Documento no encontrado');
+    if (!esRaizIso(archivo.carpeta)) {
+      throw new BadRequestException('Solo se pasan a Obsoleto los documentos vigentes de ISO');
+    }
+
+    const obsoleto = await this.prisma.carpeta.findFirst({
+      where: { carpetaPadreId: archivo.carpetaId, tipo: TipoCarpeta.OBSOLETO },
+    });
+    if (!obsoleto) throw new NotFoundException('Este año de ISO no tiene carpeta Obsoleto');
+
+    const detalle = dto.detalle?.trim();
+    return this.prisma.archivo.update({
+      where: { id: archivoId },
+      data: {
+        carpetaId: obsoleto.id,
+        obsoletoEn: new Date(),
+        motivoObsoleto: dto.motivo,
+        detalleObsoleto: detalle ? detalle : null,
+        obsoletoPorId: usuario.id,
+        obsoletoPorNombre: usuario.nombre,
       },
     });
   }

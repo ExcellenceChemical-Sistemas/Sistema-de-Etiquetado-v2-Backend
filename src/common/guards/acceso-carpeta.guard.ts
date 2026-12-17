@@ -89,6 +89,8 @@ export class AccesoCarpetaGuard implements CanActivate {
         return this.accesoDocumentos.puedeDescargarArchivo(usuario, archivoId);
       case 'eliminar':
         return this.accesoDocumentos.puedeEliminarArchivo(usuario, archivoId);
+      case 'obsoleto':
+        return this.accesoDocumentos.puedePasarAObsoleto(usuario, archivoId);
       case 'crear':
         return acceso.puedeCrear;
       case 'editar':
@@ -104,6 +106,7 @@ export class AccesoCarpetaGuard implements CanActivate {
       crear: acceso.puedeCrear,
       editar: acceso.puedeEditar,
       eliminar: acceso.puedeEliminar,
+      obsoleto: false, // es una acción sobre un archivo, nunca sobre una carpeta
     };
 
     if (!mapa[accion]) {

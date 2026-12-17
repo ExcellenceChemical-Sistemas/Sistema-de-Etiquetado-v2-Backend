@@ -550,6 +550,15 @@ enum TipoArchivoDocumento {
   POWERPOINT
 }
 
+/// Por qué un documento de ISO dejó de estar vigente (ver POST /archivos/:id/obsoleto).
+enum MotivoObsoleto {
+  NUEVA_VERSION
+  ELIMINADO
+  FUSIONADO
+  CAMBIO_CODIGO
+  OTRO
+}
+
 model Carpeta {
   id             Int               @id @default(autoincrement())
   nombre         String
@@ -577,6 +586,15 @@ model Archivo {
   subidoPorId Int
   subidoPor   Usuario              @relation(fields: [subidoPorId], references: [id])
   fechaSubida DateTime             @default(now())
+
+  /// Se llenan al pasar un documento de la raíz de ISO a Obsoleto (null = nunca pasó).
+  /// Quién lo pasó va copiado como en RegistroAuditoria, sin FK, para que sobreviva
+  /// a que se borre ese usuario.
+  obsoletoEn        DateTime?
+  motivoObsoleto    MotivoObsoleto?
+  detalleObsoleto   String?
+  obsoletoPorId     Int?
+  obsoletoPorNombre String?
 
   @@index([carpetaId])
   @@map("archivos")

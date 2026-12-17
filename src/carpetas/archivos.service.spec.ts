@@ -166,3 +166,69 @@ describe('ArchivosService.subir: solo en carpetas que aceptan documentos', () =>
     expect(storage.uploadDocumento).toHaveBeenCalled();
   });
 });
+
+describe('ArchivosService.pasarAObsoleto', () => {
+  const RAIZ_ISO = { id: 191, modulo: 'ISO', tipo: 'ANIO' };
+  const VIGENTE = { id: 3, nombre: 'Procedimiento v1.pdf', tipo: 'PDF', carpetaId: 191, carpeta: RAIZ_ISO };
+  const alice = { id: 9, nombre: 'Alice' };
+
+  function armarObsoleto(archivo: object | null = VIGENTE, obsoleto: object | null = { id: 192 }) {
+    const prisma = {
+      archivo: {
+        findUnique: jest.fn().mockResolvedValue(archivo),
+        update: jest.fn().mockImplementation(({ data }) => Promise.resolve({ ...VIGENTE, ...data })),
+      },
+      carpeta: { findFirst: jest.fn().mockResolvedValue(obsoleto) },
+    };
+    const service = new ArchivosService(prisma as never, {} as never);
+    return { service, prisma };
+  }
+
+  it('mueve el mismo archivo a Obsoleto y guarda motivo, quién y cuándo', async () => {
+    const { service, prisma } = armarObsoleto();
+    await service.pasarAObsoleto(3, { motivo: 'NUEVA_VERSION', detalle: '  reemplazado por la v2 ' } as never, alice);
+
+    expect(prisma.carpeta.findFirst).toHaveBeenCalledWith({
+      where: { carpetaPadreId: 191, tipo: 'OBSOLETO' },
+    });
+    const { data } = prisma.archivo.update.mock.calls[0][0];
+    expect(data).toEqual({
+      carpetaId: 192,
+      obsoletoEn: expect.any(Date),
+      motivoObsoleto: 'NUEVA_VERSION',
+      detalleObsoleto: 'reemplazado por la v2',
+      obsoletoPorId: 9,
+      obsoletoPorNombre: 'Alice',
+    });
+    // No toca storagePath, subidoPor ni fechaSubida: es el mismo documento.
+    expect(data).not.toHaveProperty('storagePath');
+    expect(data).not.toHaveProperty('fechaSubida');
+  });
+
+  it('sin detalle guarda null', async () => {
+    const { service, prisma } = armarObsoleto();
+    await service.pasarAObsoleto(3, { motivo: 'ELIMINADO' } as never, alice);
+    expect(prisma.archivo.update.mock.calls[0][0].data.detalleObsoleto).toBeNull();
+  });
+
+  it('rechaza un documento que ya no está en la raíz de ISO', async () => {
+    const { service, prisma } = armarObsoleto({
+      ...VIGENTE,
+      carpetaId: 192,
+      carpeta: { id: 192, modulo: 'ISO', tipo: 'OBSOLETO' },
+    });
+    await expect(service.pasarAObsoleto(3, { motivo: 'ELIMINADO' } as never, alice)).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect(prisma.archivo.update).not.toHaveBeenCalled();
+  });
+
+  it('404 si el documento no existe o el año no tiene Obsoleto', async () => {
+    await expect(
+      armarObsoleto(null).service.pasarAObsoleto(3, { motivo: 'ELIMINADO' } as never, alice),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    await expect(
+      armarObsoleto(VIGENTE, null).service.pasarAObsoleto(3, { motivo: 'ELIMINADO' } as never, alice),
+    ).rejects.toBeInstanceOf(NotFoundException);
+  });
+});

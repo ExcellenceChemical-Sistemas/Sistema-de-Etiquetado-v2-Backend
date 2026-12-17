@@ -1,7 +1,7 @@
 // src/carpetas/archivos.controller.ts
 import {
   Controller, Post, Delete, Get, Param, ParseIntPipe,
-  UploadedFile, UseGuards, UseInterceptors, Req, StreamableFile, Header,
+  UploadedFile, UseGuards, UseInterceptors, Req, StreamableFile, Header, Body,
 } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import type { Request } from 'express';
@@ -9,6 +9,7 @@ import { ArchivosService } from './archivos.service';
 import { SupabaseAuthGuard } from '../common/guards/supabase-auth.guard';
 import { AccesoCarpetaGuard } from '../common/guards/acceso-carpeta.guard';
 import { RequiereAccesoCarpeta } from '../common/decorators/requiere-acceso-carpeta.decorator';
+import { PasarObsoletoDto } from './dto/pasar-obsoleto.dto';
 
 @Controller()
 @UseGuards(SupabaseAuthGuard, AccesoCarpetaGuard)
@@ -25,6 +26,19 @@ export class ArchivosController {
   ) {
     const usuario = (req as any).usuario;
     return this.archivosService.subir(carpetaId, file, usuario.id);
+  }
+
+  @Post('archivos/:id/obsoleto')
+  // Mueve un documento vigente de la raíz de ISO a Obsoleto (no lo borra). Pide
+  // `gestionaObsoleto` o esAdmin; ver puedePasarAObsoleto.
+  @RequiereAccesoCarpeta({ accion: 'obsoleto', esArchivo: true }) // :id acá es archivoId
+  pasarAObsoleto(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: PasarObsoletoDto,
+    @Req() req: Request,
+  ) {
+    const usuario = (req as any).usuario;
+    return this.archivosService.pasarAObsoleto(id, dto, { id: usuario.id, nombre: usuario.nombre });
   }
 
   @Delete('archivos/:id')

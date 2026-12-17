@@ -10,12 +10,14 @@ const CARPETAS: Record<number, any> = {
   30: { id: 30, nombre: '1. INDICADOR-COMERCIAL-MENSUAL', carpetaPadreId: 2, modulo: 'KPIS', tipo: 'PROCESO', proceso: 'COMERCIAL' },
   4: { id: 4, nombre: '1.ENERO', carpetaPadreId: 30, modulo: 'KPIS', tipo: 'PERIODO', proceso: 'COMERCIAL' },
   6: { id: 6, nombre: 'DS', carpetaPadreId: 4, modulo: 'KPIS', tipo: 'DS', proceso: 'COMERCIAL' },
+  192: { id: 192, nombre: 'Obsoleto', carpetaPadreId: 191, modulo: 'ISO', tipo: 'OBSOLETO', proceso: null },
 };
 
 const ARCHIVOS: Record<number, any> = {
   3: { id: 3, nombre: 'boleta.pdf', tipo: 'PDF', carpetaId: 191 },
   99: { id: 99, nombre: 'prueba.docx', tipo: 'WORD', carpetaId: 191 },
   7: { id: 7, nombre: 'Informe_TPOO_final.pdf', tipo: 'PDF', carpetaId: 6 },
+  50: { id: 50, nombre: 'procedimiento-v1.pdf', tipo: 'PDF', carpetaId: 192 },
 };
 
 /** willy tal como quedaría en la prueba manual: LECTURA + puedeEliminar forzado en true. */
@@ -172,5 +174,46 @@ describe('AccesoDocumentosService — reglas de archivo (§1.1)', () => {
       await expect(s.puedeAbrirEnVisor(admin, 3)).resolves.toBe(true);
       await expect(s.puedeAbrirEnVisor(admin, 99)).resolves.toBe(true);
     });
+  });
+});
+
+describe('AccesoDocumentosService — pasar a Obsoleto', () => {
+  const willy = { id: 6, esAdmin: false };
+  const admin = { id: 1, esAdmin: true };
+
+  it('con gestionaObsoleto puede pasar un PDF vigente de la raíz de ISO', async () => {
+    const servicio = crearServicio({ iso: { gestionaObsoleto: true } });
+    expect(await servicio.puedePasarAObsoleto(willy, 3)).toBe(true);
+  });
+
+  it('sin gestionaObsoleto no puede, aunque tenga puedeEliminar', async () => {
+    const servicio = crearServicio();
+    expect(await servicio.puedePasarAObsoleto(willy, 3)).toBe(false);
+  });
+
+  it('no mueve lo que no ve: un Word de ISO sin puedeEditar', async () => {
+    const servicio = crearServicio({ iso: { gestionaObsoleto: true, puedeEditar: false } });
+    expect(await servicio.puedePasarAObsoleto(willy, 99)).toBe(false);
+  });
+
+  it('con puedeEditar también pasa el Word', async () => {
+    const servicio = crearServicio({ iso: { gestionaObsoleto: true, puedeEditar: true } });
+    expect(await servicio.puedePasarAObsoleto(willy, 99)).toBe(true);
+  });
+
+  it('ni el admin pasa algo que no está en la raíz de ISO (KPIs o ya obsoleto)', async () => {
+    const servicio = crearServicio();
+    expect(await servicio.puedePasarAObsoleto(admin, 7)).toBe(false);
+    expect(await servicio.puedePasarAObsoleto(admin, 50)).toBe(false);
+  });
+
+  it('el admin pasa un documento de la raíz de ISO sin accesos propios', async () => {
+    const servicio = crearServicio();
+    expect(await servicio.puedePasarAObsoleto(admin, 3)).toBe(true);
+  });
+
+  it('archivo inexistente: false', async () => {
+    const servicio = crearServicio({ iso: { gestionaObsoleto: true } });
+    expect(await servicio.puedePasarAObsoleto(willy, 12345)).toBe(false);
   });
 });

@@ -61,6 +61,11 @@ function aAccesoEfectivo(flags: FlagsDocumento): AccesoEfectivo {
 
 type UsuarioReq = { id: number; esAdmin: boolean };
 
+/** Raíz de ISO de un año (`ISO-SGC-<anio>`): donde viven los documentos vigentes. */
+export function esRaizIso(carpeta: Pick<Carpeta, 'modulo' | 'tipo'>): boolean {
+  return carpeta.modulo === ModuloDocumentos.ISO && carpeta.tipo === TipoCarpeta.ANIO;
+}
+
 @Injectable()
 export class AccesoDocumentosService {
   constructor(private readonly prisma: PrismaService) {}
@@ -252,6 +257,28 @@ export class AccesoDocumentosService {
 
     if (r.esPdfIso) return false; // regla dura, sin excepción
     return r.acceso.puedeEliminar;
+  }
+
+  /**
+   * Pasar un documento a Obsoleto (`POST /archivos/:id/obsoleto`):
+   * 1. Solo documentos de la raíz de ISO de un año (los vigentes): ni KPIs, ni lo que
+   *    ya está en Obsoleto. Vale también para esAdmin.
+   * 2. esAdmin puede siempre.
+   * 3. Si no, hace falta poder ver el archivo (no se mueve lo que no se ve) y
+   *    `gestionaObsoleto`: quien lo pasa tiene que poder ver y manejar Obsoleto.
+   *    No pide `puedeEliminar`: el documento no se borra, se conserva como historial.
+   */
+  async puedePasarAObsoleto(usuario: UsuarioReq, archivoId: number): Promise<boolean> {
+    const r = await this.resolverArchivo(usuario, archivoId);
+    if (!r || !esRaizIso(r.carpeta)) return false;
+    if (usuario.esAdmin) return true;
+
+    if (!(await this.puedeVerArchivo(usuario, archivoId))) return false;
+
+    const acceso = await this.prisma.accesoISO.findUnique({
+      where: { usuarioId: usuario.id },
+    });
+    return !!acceso?.gestionaObsoleto;
   }
 
   /** Para filtrar listados: ¿el usuario tiene al menos "ver" en esta carpeta? */

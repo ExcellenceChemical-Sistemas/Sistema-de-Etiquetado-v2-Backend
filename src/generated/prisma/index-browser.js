@@ -344,7 +344,12 @@ exports.Prisma.ArchivoScalarFieldEnum = {
   tipo: 'tipo',
   storagePath: 'storagePath',
   subidoPorId: 'subidoPorId',
-  fechaSubida: 'fechaSubida'
+  fechaSubida: 'fechaSubida',
+  obsoletoEn: 'obsoletoEn',
+  motivoObsoleto: 'motivoObsoleto',
+  detalleObsoleto: 'detalleObsoleto',
+  obsoletoPorId: 'obsoletoPorId',
+  obsoletoPorNombre: 'obsoletoPorNombre'
 };
 
 exports.Prisma.AccesoIndicadorScalarFieldEnum = {
@@ -468,6 +473,14 @@ exports.TipoArchivoDocumento = exports.$Enums.TipoArchivoDocumento = {
   WORD: 'WORD',
   EXCEL: 'EXCEL',
   POWERPOINT: 'POWERPOINT'
+};
+
+exports.MotivoObsoleto = exports.$Enums.MotivoObsoleto = {
+  NUEVA_VERSION: 'NUEVA_VERSION',
+  ELIMINADO: 'ELIMINADO',
+  FUSIONADO: 'FUSIONADO',
+  CAMBIO_CODIGO: 'CAMBIO_CODIGO',
+  OTRO: 'OTRO'
 };
 
 exports.Prisma.ModelName = {

@@ -108,7 +108,8 @@ loads the mirror row with `permisos` + `accesosIndicador` + `accesoIso`, and att
   folder wins; KPIS access is tied to a `proceso`, ISO access to the whole ISO concept
   (`AccesoIndicador` / `AccesoISO` tables). Special hardcoded rules live in the service, not tables:
   ISO "Obsoleto" folders and any ISO PDF are edit-total only.
-  File actions: `ver`, `abrir` (in-app viewer: `GET /archivos/:id/contenido` streams the PDF bytes behind the session;
+  File actions: `obsoleto` (`POST /archivos/:id/obsoleto`, moves a current ISO-root document into that year's
+  Obsoleto folder with a motive; `esAdmin` or `gestionaObsoleto`, see `puedePasarAObsoleto`), `ver`, `abrir` (in-app viewer: `GET /archivos/:id/contenido` streams the PDF bytes behind the session;
   same as `descargar` except an ISO PDF opens with `puedeVer`) and `descargar` (`GET /archivos/:id/url`, the signed URL —
   strictly `puedeDescargar`, since a signed URL works without a session).
 - Admin-only user routes: `EsAdminGuard`.

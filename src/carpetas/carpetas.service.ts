@@ -47,7 +47,11 @@ export class CarpetasService {
       }),
       this.prisma.archivo.findMany({
         where: { carpetaId },
-        orderBy: { nombre: 'asc' },
+        // Obsoleto se lee como historial: lo último que dejó de estar vigente, arriba.
+        orderBy:
+          carpeta.tipo === TipoCarpeta.OBSOLETO
+            ? [{ obsoletoEn: { sort: 'desc', nulls: 'last' } }, { nombre: 'asc' }]
+            : { nombre: 'asc' },
       }),
     ]);
 

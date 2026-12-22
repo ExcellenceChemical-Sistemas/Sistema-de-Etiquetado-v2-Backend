@@ -13,8 +13,11 @@ import { ActividadDocumentosController } from './actividad-documentos.controller
 import { ActividadDocumentosService } from './actividad-documentos.service';
 import { ListaMaestraController } from './lista-maestra.controller';
 import { ListaMaestraService } from './lista-maestra.service';
+import { AvisoRevisionService } from './aviso-revision.service';
+import { NotificacionesModule } from '../notificaciones/notificaciones.module';
 
 @Module({
+  imports: [NotificacionesModule],
   controllers: [
     CarpetasController,
     ArchivosController,
@@ -28,6 +31,7 @@ import { ListaMaestraService } from './lista-maestra.service';
     AniosKpisService,
     ActividadDocumentosService,
     ListaMaestraService,
+    AvisoRevisionService,
     SupabaseStorageService,
     AccesoDocumentosService,
     AccesoCarpetaGuard,

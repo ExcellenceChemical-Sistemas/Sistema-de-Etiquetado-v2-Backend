@@ -180,7 +180,8 @@ export const TipoNotificacion: {
   COTIZACION_SIN_AVISO_ALMACEN: 'COTIZACION_SIN_AVISO_ALMACEN',
   COTIZACION_RESPUESTA_LENTA: 'COTIZACION_RESPUESTA_LENTA',
   PEDIDO_RECIBIDO_SIN_AVISO: 'PEDIDO_RECIBIDO_SIN_AVISO',
-  RESUMEN_DIARIO: 'RESUMEN_DIARIO'
+  RESUMEN_DIARIO: 'RESUMEN_DIARIO',
+  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS'
 };
 
 export type TipoNotificacion = (typeof TipoNotificacion)[keyof typeof TipoNotificacion]
@@ -23086,6 +23087,7 @@ export namespace Prisma {
     carpetaId: number | null
     subidoPorId: number | null
     obsoletoPorId: number | null
+    ultimaRevisionPorId: number | null
   }
 
   export type ArchivoSumAggregateOutputType = {
@@ -23093,6 +23095,7 @@ export namespace Prisma {
     carpetaId: number | null
     subidoPorId: number | null
     obsoletoPorId: number | null
+    ultimaRevisionPorId: number | null
   }
 
   export type ArchivoMinAggregateOutputType = {
@@ -23108,6 +23111,9 @@ export namespace Prisma {
     detalleObsoleto: string | null
     obsoletoPorId: number | null
     obsoletoPorNombre: string | null
+    ultimaRevisionEn: Date | null
+    ultimaRevisionPorId: number | null
+    ultimaRevisionPorNombre: string | null
   }
 
   export type ArchivoMaxAggregateOutputType = {
@@ -23123,6 +23129,9 @@ export namespace Prisma {
     detalleObsoleto: string | null
     obsoletoPorId: number | null
     obsoletoPorNombre: string | null
+    ultimaRevisionEn: Date | null
+    ultimaRevisionPorId: number | null
+    ultimaRevisionPorNombre: string | null
   }
 
   export type ArchivoCountAggregateOutputType = {
@@ -23138,6 +23147,9 @@ export namespace Prisma {
     detalleObsoleto: number
     obsoletoPorId: number
     obsoletoPorNombre: number
+    ultimaRevisionEn: number
+    ultimaRevisionPorId: number
+    ultimaRevisionPorNombre: number
     _all: number
   }
 
@@ -23147,6 +23159,7 @@ export namespace Prisma {
     carpetaId?: true
     subidoPorId?: true
     obsoletoPorId?: true
+    ultimaRevisionPorId?: true
   }
 
   export type ArchivoSumAggregateInputType = {
@@ -23154,6 +23167,7 @@ export namespace Prisma {
     carpetaId?: true
     subidoPorId?: true
     obsoletoPorId?: true
+    ultimaRevisionPorId?: true
   }
 
   export type ArchivoMinAggregateInputType = {
@@ -23169,6 +23183,9 @@ export namespace Prisma {
     detalleObsoleto?: true
     obsoletoPorId?: true
     obsoletoPorNombre?: true
+    ultimaRevisionEn?: true
+    ultimaRevisionPorId?: true
+    ultimaRevisionPorNombre?: true
   }
 
   export type ArchivoMaxAggregateInputType = {
@@ -23184,6 +23201,9 @@ export namespace Prisma {
     detalleObsoleto?: true
     obsoletoPorId?: true
     obsoletoPorNombre?: true
+    ultimaRevisionEn?: true
+    ultimaRevisionPorId?: true
+    ultimaRevisionPorNombre?: true
   }
 
   export type ArchivoCountAggregateInputType = {
@@ -23199,6 +23219,9 @@ export namespace Prisma {
     detalleObsoleto?: true
     obsoletoPorId?: true
     obsoletoPorNombre?: true
+    ultimaRevisionEn?: true
+    ultimaRevisionPorId?: true
+    ultimaRevisionPorNombre?: true
     _all?: true
   }
 
@@ -23301,6 +23324,9 @@ export namespace Prisma {
     detalleObsoleto: string | null
     obsoletoPorId: number | null
     obsoletoPorNombre: string | null
+    ultimaRevisionEn: Date | null
+    ultimaRevisionPorId: number | null
+    ultimaRevisionPorNombre: string | null
     _count: ArchivoCountAggregateOutputType | null
     _avg: ArchivoAvgAggregateOutputType | null
     _sum: ArchivoSumAggregateOutputType | null
@@ -23335,6 +23361,9 @@ export namespace Prisma {
     detalleObsoleto?: boolean
     obsoletoPorId?: boolean
     obsoletoPorNombre?: boolean
+    ultimaRevisionEn?: boolean
+    ultimaRevisionPorId?: boolean
+    ultimaRevisionPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23352,6 +23381,9 @@ export namespace Prisma {
     detalleObsoleto?: boolean
     obsoletoPorId?: boolean
     obsoletoPorNombre?: boolean
+    ultimaRevisionEn?: boolean
+    ultimaRevisionPorId?: boolean
+    ultimaRevisionPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23369,6 +23401,9 @@ export namespace Prisma {
     detalleObsoleto?: boolean
     obsoletoPorId?: boolean
     obsoletoPorNombre?: boolean
+    ultimaRevisionEn?: boolean
+    ultimaRevisionPorId?: boolean
+    ultimaRevisionPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
@@ -23386,9 +23421,12 @@ export namespace Prisma {
     detalleObsoleto?: boolean
     obsoletoPorId?: boolean
     obsoletoPorNombre?: boolean
+    ultimaRevisionEn?: boolean
+    ultimaRevisionPorId?: boolean
+    ultimaRevisionPorNombre?: boolean
   }
 
-  export type ArchivoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "carpetaId" | "nombre" | "tipo" | "storagePath" | "subidoPorId" | "fechaSubida" | "obsoletoEn" | "motivoObsoleto" | "detalleObsoleto" | "obsoletoPorId" | "obsoletoPorNombre", ExtArgs["result"]["archivo"]>
+  export type ArchivoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "carpetaId" | "nombre" | "tipo" | "storagePath" | "subidoPorId" | "fechaSubida" | "obsoletoEn" | "motivoObsoleto" | "detalleObsoleto" | "obsoletoPorId" | "obsoletoPorNombre" | "ultimaRevisionEn" | "ultimaRevisionPorId" | "ultimaRevisionPorNombre", ExtArgs["result"]["archivo"]>
   export type ArchivoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
@@ -23426,6 +23464,14 @@ export namespace Prisma {
       detalleObsoleto: string | null
       obsoletoPorId: number | null
       obsoletoPorNombre: string | null
+      /**
+       * Revisión anual de los documentos vigentes de ISO (ver revision-documentos.ts): la
+       * próxima revisión es un año después de esta fecha, o de `fechaSubida` si nunca se
+       * marcó revisado. Quién la hizo va copiado, sin FK, igual que obsoletoPor.
+       */
+      ultimaRevisionEn: Date | null
+      ultimaRevisionPorId: number | null
+      ultimaRevisionPorNombre: string | null
     }, ExtArgs["result"]["archivo"]>
     composites: {}
   }
@@ -23863,6 +23909,9 @@ export namespace Prisma {
     readonly detalleObsoleto: FieldRef<"Archivo", 'String'>
     readonly obsoletoPorId: FieldRef<"Archivo", 'Int'>
     readonly obsoletoPorNombre: FieldRef<"Archivo", 'String'>
+    readonly ultimaRevisionEn: FieldRef<"Archivo", 'DateTime'>
+    readonly ultimaRevisionPorId: FieldRef<"Archivo", 'Int'>
+    readonly ultimaRevisionPorNombre: FieldRef<"Archivo", 'String'>
   }
     
 
@@ -29071,7 +29120,10 @@ export namespace Prisma {
     motivoObsoleto: 'motivoObsoleto',
     detalleObsoleto: 'detalleObsoleto',
     obsoletoPorId: 'obsoletoPorId',
-    obsoletoPorNombre: 'obsoletoPorNombre'
+    obsoletoPorNombre: 'obsoletoPorNombre',
+    ultimaRevisionEn: 'ultimaRevisionEn',
+    ultimaRevisionPorId: 'ultimaRevisionPorId',
+    ultimaRevisionPorNombre: 'ultimaRevisionPorNombre'
   };
 
   export type ArchivoScalarFieldEnum = (typeof ArchivoScalarFieldEnum)[keyof typeof ArchivoScalarFieldEnum]
@@ -30849,6 +30901,9 @@ export namespace Prisma {
     detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
     obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
     obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
+    ultimaRevisionEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    ultimaRevisionPorId?: IntNullableFilter<"Archivo"> | number | null
+    ultimaRevisionPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }
@@ -30866,6 +30921,9 @@ export namespace Prisma {
     detalleObsoleto?: SortOrderInput | SortOrder
     obsoletoPorId?: SortOrderInput | SortOrder
     obsoletoPorNombre?: SortOrderInput | SortOrder
+    ultimaRevisionEn?: SortOrderInput | SortOrder
+    ultimaRevisionPorId?: SortOrderInput | SortOrder
+    ultimaRevisionPorNombre?: SortOrderInput | SortOrder
     carpeta?: CarpetaOrderByWithRelationInput
     subidoPor?: UsuarioOrderByWithRelationInput
   }
@@ -30886,6 +30944,9 @@ export namespace Prisma {
     detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
     obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
     obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
+    ultimaRevisionEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    ultimaRevisionPorId?: IntNullableFilter<"Archivo"> | number | null
+    ultimaRevisionPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
   }, "id">
@@ -30903,6 +30964,9 @@ export namespace Prisma {
     detalleObsoleto?: SortOrderInput | SortOrder
     obsoletoPorId?: SortOrderInput | SortOrder
     obsoletoPorNombre?: SortOrderInput | SortOrder
+    ultimaRevisionEn?: SortOrderInput | SortOrder
+    ultimaRevisionPorId?: SortOrderInput | SortOrder
+    ultimaRevisionPorNombre?: SortOrderInput | SortOrder
     _count?: ArchivoCountOrderByAggregateInput
     _avg?: ArchivoAvgOrderByAggregateInput
     _max?: ArchivoMaxOrderByAggregateInput
@@ -30926,6 +30990,9 @@ export namespace Prisma {
     detalleObsoleto?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
     obsoletoPorId?: IntNullableWithAggregatesFilter<"Archivo"> | number | null
     obsoletoPorNombre?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
+    ultimaRevisionEn?: DateTimeNullableWithAggregatesFilter<"Archivo"> | Date | string | null
+    ultimaRevisionPorId?: IntNullableWithAggregatesFilter<"Archivo"> | number | null
+    ultimaRevisionPorNombre?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
   }
 
   export type AccesoIndicadorWhereInput = {
@@ -32797,6 +32864,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
   }
@@ -32814,6 +32884,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type ArchivoUpdateInput = {
@@ -32826,6 +32899,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
   }
@@ -32843,6 +32919,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoCreateManyInput = {
@@ -32858,6 +32937,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type ArchivoUpdateManyMutationInput = {
@@ -32870,6 +32952,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyInput = {
@@ -32885,6 +32970,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccesoIndicadorCreateInput = {
@@ -34645,6 +34733,9 @@ export namespace Prisma {
     detalleObsoleto?: SortOrder
     obsoletoPorId?: SortOrder
     obsoletoPorNombre?: SortOrder
+    ultimaRevisionEn?: SortOrder
+    ultimaRevisionPorId?: SortOrder
+    ultimaRevisionPorNombre?: SortOrder
   }
 
   export type ArchivoAvgOrderByAggregateInput = {
@@ -34652,6 +34743,7 @@ export namespace Prisma {
     carpetaId?: SortOrder
     subidoPorId?: SortOrder
     obsoletoPorId?: SortOrder
+    ultimaRevisionPorId?: SortOrder
   }
 
   export type ArchivoMaxOrderByAggregateInput = {
@@ -34667,6 +34759,9 @@ export namespace Prisma {
     detalleObsoleto?: SortOrder
     obsoletoPorId?: SortOrder
     obsoletoPorNombre?: SortOrder
+    ultimaRevisionEn?: SortOrder
+    ultimaRevisionPorId?: SortOrder
+    ultimaRevisionPorNombre?: SortOrder
   }
 
   export type ArchivoMinOrderByAggregateInput = {
@@ -34682,6 +34777,9 @@ export namespace Prisma {
     detalleObsoleto?: SortOrder
     obsoletoPorId?: SortOrder
     obsoletoPorNombre?: SortOrder
+    ultimaRevisionEn?: SortOrder
+    ultimaRevisionPorId?: SortOrder
+    ultimaRevisionPorNombre?: SortOrder
   }
 
   export type ArchivoSumOrderByAggregateInput = {
@@ -34689,6 +34787,7 @@ export namespace Prisma {
     carpetaId?: SortOrder
     subidoPorId?: SortOrder
     obsoletoPorId?: SortOrder
+    ultimaRevisionPorId?: SortOrder
   }
 
   export type EnumTipoArchivoDocumentoWithAggregatesFilter<$PrismaModel = never> = {
@@ -37183,6 +37282,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
   }
 
@@ -37198,6 +37300,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type ArchivoCreateOrConnectWithoutSubidoPorInput = {
@@ -37812,6 +37917,9 @@ export namespace Prisma {
     detalleObsoleto?: StringNullableFilter<"Archivo"> | string | null
     obsoletoPorId?: IntNullableFilter<"Archivo"> | number | null
     obsoletoPorNombre?: StringNullableFilter<"Archivo"> | string | null
+    ultimaRevisionEn?: DateTimeNullableFilter<"Archivo"> | Date | string | null
+    ultimaRevisionPorId?: IntNullableFilter<"Archivo"> | number | null
+    ultimaRevisionPorNombre?: StringNullableFilter<"Archivo"> | string | null
   }
 
   export type AccesoIndicadorUpsertWithWhereUniqueWithoutUsuarioInput = {
@@ -40986,6 +41094,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
   }
 
@@ -41001,6 +41112,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type ArchivoCreateOrConnectWithoutCarpetaInput = {
@@ -41605,6 +41719,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type AccesoIndicadorCreateManyUsuarioInput = {
@@ -41922,6 +42039,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
   }
 
@@ -41937,6 +42057,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyWithoutSubidoPorInput = {
@@ -41951,6 +42074,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AccesoIndicadorUpdateWithoutUsuarioInput = {
@@ -43075,6 +43201,9 @@ export namespace Prisma {
     detalleObsoleto?: string | null
     obsoletoPorId?: number | null
     obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
   }
 
   export type CarpetaUpdateWithoutCarpetaPadreInput = {
@@ -43120,6 +43249,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
   }
 
@@ -43135,6 +43267,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type ArchivoUncheckedUpdateManyWithoutCarpetaInput = {
@@ -43149,6 +43284,9 @@ export namespace Prisma {
     detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
     obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
     obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
 

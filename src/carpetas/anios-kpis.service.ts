@@ -36,7 +36,7 @@ export type ResultadoClonado = {
  *   nuevo arranca vacío) ni el contenido de Obsoleto (queda en su año como
  *   historial).
  *
- * El archivo copiado conserva `nombre`, `tipo`, `subidoPorId` y `fechaSubida`
+ * El archivo copiado conserva `nombre`, `tipo`, `subidoPorId`, `fechaSubida` y la última revisión
  * del original: es el mismo documento, no una subida nueva.
  */
 @Injectable()
@@ -131,6 +131,10 @@ export class AniosKpisService {
           storagePath: pathsCopiados[i],
           subidoPorId: archivo.subidoPorId,
           fechaSubida: archivo.fechaSubida,
+          // La revisión anual sigue corriendo desde la misma fecha en el año nuevo.
+          ultimaRevisionEn: archivo.ultimaRevisionEn,
+          ultimaRevisionPorId: archivo.ultimaRevisionPorId,
+          ultimaRevisionPorNombre: archivo.ultimaRevisionPorNombre,
         })),
       });
     } catch (e) {

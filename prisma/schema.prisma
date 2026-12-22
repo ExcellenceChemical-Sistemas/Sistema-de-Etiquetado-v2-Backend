@@ -395,6 +395,7 @@ enum TipoNotificacion {
   COTIZACION_RESPUESTA_LENTA
   PEDIDO_RECIBIDO_SIN_AVISO
   RESUMEN_DIARIO
+  REVISION_DOCUMENTOS
 }
 
 // Suscripción del navegador a Web Push (PushSubscription del navegador), una fila por
@@ -595,6 +596,13 @@ model Archivo {
   detalleObsoleto   String?
   obsoletoPorId     Int?
   obsoletoPorNombre String?
+
+  /// Revisión anual de los documentos vigentes de ISO (ver revision-documentos.ts): la
+  /// próxima revisión es un año después de esta fecha, o de `fechaSubida` si nunca se
+  /// marcó revisado. Quién la hizo va copiado, sin FK, igual que obsoletoPor.
+  ultimaRevisionEn        DateTime?
+  ultimaRevisionPorId     Int?
+  ultimaRevisionPorNombre String?
 
   @@index([carpetaId])
   @@map("archivos")

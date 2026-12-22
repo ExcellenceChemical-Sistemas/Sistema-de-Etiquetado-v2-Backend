@@ -1,8 +1,18 @@
 // src/carpetas/lista-maestra.service.ts
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { ModuloDocumentos, TipoCarpeta } from '../generated/prisma';
 import { nombreRaizIso } from './estructura-anual';
+import { ActividadDocumentosService } from './actividad-documentos.service';
+import {
+  estadoRevision,
+  proximaRevision,
+  type EstadoRevision,
+} from './revision-documentos';
 
 const PATRON_RAIZ_ISO = /^ISO-SGC-(\d{4})$/;
 
@@ -20,6 +30,13 @@ export interface DocumentoListaMaestra {
   subidoPor: string;
 }
 
+export interface DocumentoVigenteListaMaestra extends DocumentoListaMaestra {
+  ultimaRevisionEn: Date | null;
+  ultimaRevisionPorNombre: string | null;
+  proximaRevision: Date;
+  estadoRevision: EstadoRevision;
+}
+
 export interface DocumentoObsoletoListaMaestra extends DocumentoListaMaestra {
   obsoletoEn: Date | null;
   motivoObsoleto: string | null;
@@ -35,7 +52,10 @@ export interface DocumentoObsoletoListaMaestra extends DocumentoListaMaestra {
  */
 @Injectable()
 export class ListaMaestraService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly actividad: ActividadDocumentosService,
+  ) {}
 
   /** Años que tienen raíz ISO, del más nuevo al más viejo. */
   async anios(): Promise<number[]> {
@@ -84,6 +104,8 @@ export class ListaMaestraService {
       motivoObsoleto: true,
       detalleObsoleto: true,
       obsoletoPorNombre: true,
+      ultimaRevisionEn: true,
+      ultimaRevisionPorNombre: true,
     } as const;
 
     const [vigentes, obsoletos] = await Promise.all([
@@ -112,10 +134,20 @@ export class ListaMaestraService {
       subidoPor: a.subidoPor.nombre,
     });
 
+    const ahora = new Date();
     return {
       anio: elegido,
       anios,
-      vigentes: vigentes.map(base),
+      vigentes: vigentes.map((a): DocumentoVigenteListaMaestra => {
+        const proxima = proximaRevision(a);
+        return {
+          ...base(a),
+          ultimaRevisionEn: a.ultimaRevisionEn,
+          ultimaRevisionPorNombre: a.ultimaRevisionPorNombre,
+          proximaRevision: proxima,
+          estadoRevision: estadoRevision(proxima, ahora),
+        };
+      }),
       obsoletos: obsoletos.map((a): DocumentoObsoletoListaMaestra => ({
         ...base(a),
         obsoletoEn: a.obsoletoEn,
@@ -124,5 +156,92 @@ export class ListaMaestraService {
         obsoletoPorNombre: a.obsoletoPorNombre,
       })),
     };
+  }
+
+  /**
+   * Marca un documento vigente de ISO como revisado hoy: la próxima revisión pasa
+   * a ser dentro de un año. Solo documentos de la raíz `ISO-SGC-<año>` (lo que ya
+   * está en Obsoleto o en KPIs no se revisa). Queda en el registro de actividad.
+   */
+  async marcarRevisado(
+    archivoId: number,
+    usuario: { id: number; nombre: string },
+    observacion?: string,
+  ) {
+    const archivo = await this.prisma.archivo.findUnique({
+      where: { id: archivoId },
+      select: {
+        id: true,
+        nombre: true,
+        tipo: true,
+        carpetaId: true,
+        carpeta: { select: { carpetaPadreId: true, modulo: true } },
+      },
+    });
+    if (!archivo) throw new NotFoundException('Documento no encontrado');
+    if (
+      archivo.carpeta.modulo !== ModuloDocumentos.ISO ||
+      archivo.carpeta.carpetaPadreId !== null
+    ) {
+      throw new BadRequestException(
+        'Solo se revisan los documentos vigentes de ISO (los de la carpeta del año)',
+      );
+    }
+
+    const ahora = new Date();
+    const actualizado = await this.prisma.archivo.update({
+      where: { id: archivoId },
+      data: {
+        ultimaRevisionEn: ahora,
+        ultimaRevisionPorId: usuario.id,
+        ultimaRevisionPorNombre: usuario.nombre,
+      },
+      select: { fechaSubida: true, ultimaRevisionEn: true },
+    });
+
+    const texto = observacion?.trim();
+    await this.actividad.registrar(
+      'REVISADO',
+      archivo,
+      usuario,
+      texto ? texto : null,
+    );
+
+    const proxima = proximaRevision(actualizado);
+    return {
+      id: archivo.id,
+      ultimaRevisionEn: actualizado.ultimaRevisionEn,
+      ultimaRevisionPorNombre: usuario.nombre,
+      proximaRevision: proxima,
+      estadoRevision: estadoRevision(proxima, ahora),
+    };
+  }
+
+  /**
+   * Cuántos documentos vigentes del año más nuevo tienen la revisión vencida o por
+   * vencer. Solo el año más nuevo: "Crear año" copia los vigentes, así que los del
+   * año anterior son copias que ya no se mantienen y avisarían dos veces.
+   */
+  async resumenRevision(ahora: Date = new Date()) {
+    const [anio] = await this.anios();
+    if (anio === undefined) return { vencidos: 0, porVencer: 0 };
+    const docs = await this.prisma.archivo.findMany({
+      where: {
+        carpeta: {
+          carpetaPadreId: null,
+          modulo: ModuloDocumentos.ISO,
+          nombre: nombreRaizIso(anio),
+        },
+      },
+      select: { fechaSubida: true, ultimaRevisionEn: true },
+    });
+    let vencidos = 0;
+    let porVencer = 0;
+    for (const d of docs) {
+      const estado = estadoRevision(proximaRevision(d), ahora);
+      if (estado === 'VENCIDA') vencidos++;
+      else if (estado === 'POR_VENCER') porVencer++;
+    }
+    return { vencidos, porVencer };
   }
 }

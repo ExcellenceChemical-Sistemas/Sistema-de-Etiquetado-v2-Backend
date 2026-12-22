@@ -13,6 +13,32 @@ import {
   crearArbolAnio,
   nombreRaizIso,
 } from './estructura-anual';
+import { esConvertible, rutaVistaPdf } from './conversion-pdf';
+import { ModuloDocumentos, TipoCarpeta } from '../generated/prisma';
+
+export type ResultadoEliminado = {
+  anio: number;
+  documentosBorrados: number;
+};
+
+/**
+ * Acciones del registro de actividad que muestran que alguien trabajó en el año:
+ * subir, pasar a Obsoleto o marcar revisado. Abrir o descargar no cuentan (no
+ * cambian nada), y lo que copia "Crear año" no se registra.
+ */
+const ACCIONES_CON_TRABAJO = ['SUBIDO', 'PASADO_A_OBSOLETO', 'REVISADO'];
+
+/** Año de una raíz (`2026` en KPIs, `ISO-SGC-2026` en ISO), o null. */
+function anioDeRaiz(raiz: {
+  nombre: string;
+  modulo: ModuloDocumentos;
+}): number | null {
+  const m =
+    raiz.modulo === ModuloDocumentos.KPIS
+      ? /^(\d{4})$/.exec(raiz.nombre)
+      : /^ISO-SGC-(\d{4})$/.exec(raiz.nombre);
+  return m ? Number(m[1]) : null;
+}
 
 export type ResultadoClonado = {
   anio: number;
@@ -154,6 +180,134 @@ export class AniosKpisService {
       raizIsoId,
       documentosCopiados: vigentes.length,
     };
+  }
+
+  /**
+   * Deshace un "Crear año" hecho por error. Para no perder trabajo real, solo se
+   * puede si:
+   * - es el año más nuevo y queda al menos otro (nunca se borra el único año);
+   * - nadie trabajó en él: ningún archivo en sus indicadores ni en su Obsoleto, y
+   *   ninguna subida, paso a Obsoleto ni revisión en el registro de actividad.
+   *   Los documentos ISO que copió "Crear año" se borran con el año (son copias:
+   *   el original sigue en el año anterior).
+   * Primero la base (las raíces arrastran el árbol y sus archivos, onDelete:
+   * Cascade) y después Storage, de mejor esfuerzo: un objeto que quede suelto no
+   * lo ve nadie, en cambio una fila sin su objeto daría error al abrirla.
+   */
+  async eliminarAnio(anio: number): Promise<ResultadoEliminado> {
+    if (this.enCurso) {
+      throw new ConflictException(
+        'Ya hay un cambio de año en curso, esperá a que termine',
+      );
+    }
+    this.enCurso = true;
+    try {
+      return await this.eliminar(anio);
+    } finally {
+      this.enCurso = false;
+    }
+  }
+
+  private async eliminar(anio: number): Promise<ResultadoEliminado> {
+    const raices = await this.prisma.carpeta.findMany({
+      where: { carpetaPadreId: null },
+      select: { id: true, nombre: true, modulo: true },
+    });
+    const anios = [
+      ...new Set(raices.map(anioDeRaiz).filter((a): a is number => a !== null)),
+    ].sort((a, b) => b - a);
+    const delAnio = raices.filter((r) => anioDeRaiz(r) === anio);
+    if (!delAnio.length) {
+      throw new NotFoundException(`No existe el año ${anio}`);
+    }
+    if (anios[0] !== anio) {
+      throw new BadRequestException(
+        `Solo se puede eliminar el año más nuevo (${anios[0]})`,
+      );
+    }
+    if (anios.length === 1) {
+      throw new BadRequestException('Es el único año: no se puede eliminar');
+    }
+
+    // Todo el árbol del año, nivel por nivel.
+    const carpetas: {
+      id: number;
+      modulo: ModuloDocumentos;
+      tipo: TipoCarpeta | null;
+    }[] = [];
+    let nivel = delAnio.map((r) => r.id);
+    const raizIds = [...nivel];
+    while (nivel.length) {
+      const hijas = await this.prisma.carpeta.findMany({
+        where: { carpetaPadreId: { in: nivel } },
+        select: { id: true, modulo: true, tipo: true },
+      });
+      carpetas.push(...hijas);
+      nivel = hijas.map((c) => c.id);
+    }
+    const carpetaIds = [...raizIds, ...carpetas.map((c) => c.id)];
+
+    const archivos = await this.prisma.archivo.findMany({
+      where: { carpetaId: { in: carpetaIds } },
+      select: { id: true, nombre: true, storagePath: true, carpetaId: true },
+    });
+    const raizIso = delAnio.find((r) => r.modulo === ModuloDocumentos.ISO);
+    const fueraDeLaRaizIso = archivos.filter(
+      (a) => a.carpetaId !== raizIso?.id,
+    );
+    if (fueraDeLaRaizIso.length) {
+      throw new ConflictException(
+        `El año ${anio} tiene ${fueraDeLaRaizIso.length} documento(s) en sus indicadores o en Obsoleto: no se elimina`,
+      );
+    }
+
+    const trabajo = await this.prisma.registroActividadDocumento.count({
+      where: {
+        accion: { in: ACCIONES_CON_TRABAJO },
+        OR: [
+          { carpetaId: { in: carpetaIds } },
+          { archivoId: { in: archivos.map((a) => a.id) } },
+        ],
+      },
+    });
+    if (trabajo > 0) {
+      throw new ConflictException(
+        `En el año ${anio} ya se subieron, revisaron o pasaron a Obsoleto documentos: no se elimina`,
+      );
+    }
+
+    await this.prisma.carpeta.deleteMany({ where: { id: { in: raizIds } } });
+
+    // Solo los objetos que ninguna otra fila usa (por si alguno no fuera copia).
+    const paths = archivos.map((a) => a.storagePath);
+    const enUso = paths.length
+      ? await this.prisma.archivo.findMany({
+          where: { storagePath: { in: paths } },
+          select: { storagePath: true },
+        })
+      : [];
+    const usados = new Set(enUso.map((a) => a.storagePath));
+    for (const archivo of archivos) {
+      if (usados.has(archivo.storagePath)) continue;
+      const borrar = [archivo.storagePath];
+      if (esConvertible(archivo.nombre))
+        borrar.push(rutaVistaPdf(archivo.storagePath));
+      for (const path of borrar) {
+        try {
+          await this.storage.deleteDocumento(path);
+        } catch (e) {
+          this.logger.error(
+            `Eliminar ${anio}: no se pudo borrar ${path} de Storage`,
+            e as Error,
+          );
+        }
+      }
+    }
+
+    this.logger.log(
+      `Año ${anio} eliminado: raíces ${raizIds.join(', ')}, ${archivos.length} documento(s) copiados borrados`,
+    );
+    return { anio, documentosBorrados: archivos.length };
   }
 
   /**

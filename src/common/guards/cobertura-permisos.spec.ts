@@ -22,6 +22,7 @@ import { ArchivosController } from '../../carpetas/archivos.controller';
 import { CarpetasController } from '../../carpetas/carpetas.controller';
 import { AniosKpisController } from '../../carpetas/anios-kpis.controller';
 import { ActividadDocumentosController } from '../../carpetas/actividad-documentos.controller';
+import { ListaMaestraController } from '../../carpetas/lista-maestra.controller';
 import { ClientesController } from '../../clientes/clientes.controller';
 import { CotizacionesController } from '../../cotizaciones/cotizaciones.controller';
 import { EtiquetasPublicasController } from '../../etiquetas/etiquetas-publicas.controller';
@@ -52,6 +53,7 @@ const CONTROLLERS: any[] = [
   CarpetasController,
   AniosKpisController,
   ActividadDocumentosController,
+  ListaMaestraController,
   ClientesController,
   CotizacionesController,
   EtiquetasPublicasController,

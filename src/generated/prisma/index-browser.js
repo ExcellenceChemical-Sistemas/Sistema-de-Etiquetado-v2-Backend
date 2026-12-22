@@ -355,6 +355,14 @@ exports.Prisma.ArchivoScalarFieldEnum = {
   ultimaRevisionPorNombre: 'ultimaRevisionPorNombre'
 };
 
+exports.Prisma.ConfirmacionLecturaScalarFieldEnum = {
+  id: 'id',
+  archivoId: 'archivoId',
+  usuarioId: 'usuarioId',
+  usuarioNombre: 'usuarioNombre',
+  leidoEn: 'leidoEn'
+};
+
 exports.Prisma.AccesoIndicadorScalarFieldEnum = {
   id: 'id',
   usuarioId: 'usuarioId',
@@ -459,7 +467,8 @@ exports.TipoNotificacion = exports.$Enums.TipoNotificacion = {
   COTIZACION_RESPUESTA_LENTA: 'COTIZACION_RESPUESTA_LENTA',
   PEDIDO_RECIBIDO_SIN_AVISO: 'PEDIDO_RECIBIDO_SIN_AVISO',
   RESUMEN_DIARIO: 'RESUMEN_DIARIO',
-  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS'
+  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS',
+  LECTURA_PENDIENTE: 'LECTURA_PENDIENTE'
 };
 
 exports.ModuloDocumentos = exports.$Enums.ModuloDocumentos = {
@@ -520,6 +529,7 @@ exports.Prisma.ModelName = {
   Ausencia: 'Ausencia',
   Carpeta: 'Carpeta',
   Archivo: 'Archivo',
+  ConfirmacionLectura: 'ConfirmacionLectura',
   AccesoIndicador: 'AccesoIndicador',
   AccesoISO: 'AccesoISO',
   RegistroAuditoria: 'RegistroAuditoria',

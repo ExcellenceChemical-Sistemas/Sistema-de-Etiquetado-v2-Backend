@@ -8,6 +8,8 @@ import { PrismaService } from '../prisma/prisma.service';
 import { ModuloDocumentos, TipoCarpeta } from '../generated/prisma';
 import { nombreRaizIso } from './estructura-anual';
 import { ActividadDocumentosService } from './actividad-documentos.service';
+import { LecturaDocumentosService } from './lectura-documentos.service';
+import type { EstadoLectura } from './lectura-documentos';
 import {
   estadoRevision,
   proximaRevision,
@@ -35,6 +37,8 @@ export interface DocumentoVigenteListaMaestra extends DocumentoListaMaestra {
   ultimaRevisionPorNombre: string | null;
   proximaRevision: Date;
   estadoRevision: EstadoRevision;
+  /** Quiénes lo tienen que leer, quiénes confirmaron y quiénes faltan. */
+  lectura: EstadoLectura;
 }
 
 export interface DocumentoObsoletoListaMaestra extends DocumentoListaMaestra {
@@ -55,6 +59,7 @@ export class ListaMaestraService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly actividad: ActividadDocumentosService,
+    private readonly lectura: LecturaDocumentosService,
   ) {}
 
   /** Años que tienen raíz ISO, del más nuevo al más viejo. */
@@ -134,6 +139,14 @@ export class ListaMaestraService {
       subidoPor: a.subidoPor.nombre,
     });
 
+    const lecturas = await this.lectura.estadoDe(vigentes);
+    const sinLectura: EstadoLectura = {
+      requeridos: 0,
+      confirmados: 0,
+      pendientes: [],
+      confirmaciones: [],
+    };
+
     const ahora = new Date();
     return {
       anio: elegido,
@@ -146,6 +159,7 @@ export class ListaMaestraService {
           ultimaRevisionPorNombre: a.ultimaRevisionPorNombre,
           proximaRevision: proxima,
           estadoRevision: estadoRevision(proxima, ahora),
+          lectura: lecturas.get(a.id) ?? sinLectura,
         };
       }),
       obsoletos: obsoletos.map((a): DocumentoObsoletoListaMaestra => ({

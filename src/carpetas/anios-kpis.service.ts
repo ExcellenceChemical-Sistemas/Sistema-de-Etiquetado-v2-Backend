@@ -23,10 +23,15 @@ export type ResultadoEliminado = {
 
 /**
  * Acciones del registro de actividad que muestran que alguien trabajó en el año:
- * subir, pasar a Obsoleto o marcar revisado. Abrir o descargar no cuentan (no
+ * subir, pasar a Obsoleto, marcar revisado o confirmar la lectura. Abrir o descargar no cuentan (no
  * cambian nada), y lo que copia "Crear año" no se registra.
  */
-const ACCIONES_CON_TRABAJO = ['SUBIDO', 'PASADO_A_OBSOLETO', 'REVISADO'];
+const ACCIONES_CON_TRABAJO = [
+  'SUBIDO',
+  'PASADO_A_OBSOLETO',
+  'REVISADO',
+  'LEIDO',
+];
 
 /** Año de una raíz (`2026` en KPIs, `ISO-SGC-2026` en ISO), o null. */
 function anioDeRaiz(raiz: {
@@ -62,8 +67,8 @@ export type ResultadoClonado = {
  *   nuevo arranca vacío) ni el contenido de Obsoleto (queda en su año como
  *   historial).
  *
- * El archivo copiado conserva `nombre`, `tipo`, `subidoPorId`, `fechaSubida` y la última revisión
- * del original: es el mismo documento, no una subida nueva.
+ * El archivo copiado conserva `nombre`, `tipo`, `subidoPorId`, `fechaSubida`, la última revisión
+ * y las confirmaciones de lectura del original: es el mismo documento, no una subida nueva.
  */
 @Injectable()
 export class AniosKpisService {
@@ -163,6 +168,40 @@ export class AniosKpisService {
           ultimaRevisionPorNombre: archivo.ultimaRevisionPorNombre,
         })),
       });
+
+      // Las confirmaciones de lectura pasan con el documento: es el mismo
+      // documento, quien ya lo leyó no lo tiene que volver a leer por el cambio de año.
+      if (vigentes.length) {
+        const confirmaciones = await this.prisma.confirmacionLectura.findMany({
+          where: { archivoId: { in: vigentes.map((a) => a.id) } },
+          select: {
+            archivoId: true,
+            usuarioId: true,
+            usuarioNombre: true,
+            leidoEn: true,
+          },
+        });
+        if (confirmaciones.length) {
+          const copias = await this.prisma.archivo.findMany({
+            where: { carpetaId: raizIsoId },
+            select: { id: true, storagePath: true },
+          });
+          const idPorPath = new Map(copias.map((c) => [c.storagePath, c.id]));
+          const copiaDe = new Map(
+            vigentes.map((a, i) => [a.id, idPorPath.get(pathsCopiados[i])]),
+          );
+          await this.prisma.confirmacionLectura.createMany({
+            data: confirmaciones
+              .filter((c) => copiaDe.get(c.archivoId) !== undefined)
+              .map((c) => ({
+                archivoId: copiaDe.get(c.archivoId)!,
+                usuarioId: c.usuarioId,
+                usuarioNombre: c.usuarioNombre,
+                leidoEn: c.leidoEn,
+              })),
+          });
+        }
+      }
     } catch (e) {
       await this.deshacer(anio, [raizKpisId, raizIsoId], pathsCopiados);
       throw e;

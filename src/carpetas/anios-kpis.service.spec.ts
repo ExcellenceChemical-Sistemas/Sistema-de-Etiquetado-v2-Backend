@@ -22,6 +22,11 @@ function crearEntorno(opciones: { fallaCopiaN?: number } = {}) {
     { id: 7, carpetaId: 6, nombre: 'DS enero.xlsx', tipo: 'EXCEL', storagePath: 'kpis/carpeta-6/ds.xlsx', subidoPorId: 7, fechaSubida: fecha },
   ];
 
+  const confirmaciones: any[] = [
+    { archivoId: 3, usuarioId: 21, usuarioNombre: 'María', leidoEn: new Date('2026-05-02T14:00:00Z') },
+    { archivoId: 5, usuarioId: 21, usuarioNombre: 'María', leidoEn: new Date('2026-05-02T14:00:00Z') },
+  ];
+
   const coincide = (c: any, where: any) =>
     Object.entries(where).every(([k, v]) => c[k] === v);
 
@@ -53,6 +58,15 @@ function crearEntorno(opciones: { fallaCopiaN?: number } = {}) {
         return { count: data.length };
       }),
     },
+    confirmacionLectura: {
+      findMany: jest.fn(async ({ where }: any) =>
+        confirmaciones.filter((c) => where.archivoId.in.includes(c.archivoId)),
+      ),
+      createMany: jest.fn(async ({ data }: any) => {
+        confirmaciones.push(...data);
+        return { count: data.length };
+      }),
+    },
     $transaction: jest.fn(async (fn: any) => fn(prisma)),
   };
 
@@ -67,7 +81,7 @@ function crearEntorno(opciones: { fallaCopiaN?: number } = {}) {
   };
 
   const servicio = new AniosKpisService(prisma, storage);
-  return { servicio, prisma, storage, carpetas, archivos };
+  return { servicio, prisma, storage, carpetas, archivos, confirmaciones };
 }
 
 describe('AniosKpisService.clonarAnio', () => {
@@ -116,6 +130,17 @@ describe('AniosKpisService.clonarAnio', () => {
     // Ni Obsoleto ni los DS de KPIs
     expect(archivos.filter((a) => a.nombre === 'Viejo.pdf')).toHaveLength(1);
     expect(archivos.filter((a) => a.nombre === 'DS enero.xlsx')).toHaveLength(1);
+  });
+
+  it('pasa las confirmaciones de lectura a la copia (no las de Obsoleto)', async () => {
+    const { servicio, archivos, confirmaciones } = crearEntorno();
+    const r = await servicio.clonarAnio(2027);
+    const manual = archivos.find((a) => a.carpetaId === r.raizIsoId && a.nombre === 'Manual de calidad.pdf');
+    const nuevas = confirmaciones.filter((c) => c.archivoId === manual.id);
+    expect(nuevas).toEqual([
+      { archivoId: manual.id, usuarioId: 21, usuarioNombre: 'María', leidoEn: new Date('2026-05-02T14:00:00Z') },
+    ]);
+    expect(confirmaciones).toHaveLength(3);
   });
 
   it('acepta un año de origen explícito', async () => {

@@ -181,6 +181,7 @@ describe('AniosKpisService.eliminarAnio', () => {
       'SUBIDO',
       'PASADO_A_OBSOLETO',
       'REVISADO',
+      'LEIDO',
     ]);
     expect(
       where.OR[0].carpetaId.in.sort((a: number, b: number) => a - b),

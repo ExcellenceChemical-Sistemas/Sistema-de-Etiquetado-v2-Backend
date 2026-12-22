@@ -14,6 +14,9 @@ import { ActividadDocumentosService } from './actividad-documentos.service';
 import { ListaMaestraController } from './lista-maestra.controller';
 import { ListaMaestraService } from './lista-maestra.service';
 import { AvisoRevisionService } from './aviso-revision.service';
+import { LecturaDocumentosController } from './lectura-documentos.controller';
+import { LecturaDocumentosService } from './lectura-documentos.service';
+import { AvisoLecturaService } from './aviso-lectura.service';
 import { NotificacionesModule } from '../notificaciones/notificaciones.module';
 
 @Module({
@@ -24,6 +27,7 @@ import { NotificacionesModule } from '../notificaciones/notificaciones.module';
     AniosKpisController,
     ActividadDocumentosController,
     ListaMaestraController,
+    LecturaDocumentosController,
   ],
   providers: [
     CarpetasService,
@@ -32,6 +36,8 @@ import { NotificacionesModule } from '../notificaciones/notificaciones.module';
     ActividadDocumentosService,
     ListaMaestraService,
     AvisoRevisionService,
+    LecturaDocumentosService,
+    AvisoLecturaService,
     SupabaseStorageService,
     AccesoDocumentosService,
     AccesoCarpetaGuard,

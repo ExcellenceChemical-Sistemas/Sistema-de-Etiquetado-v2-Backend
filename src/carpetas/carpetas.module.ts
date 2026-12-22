@@ -11,14 +11,23 @@ import { AniosKpisController } from './anios-kpis.controller';
 import { AniosKpisService } from './anios-kpis.service';
 import { ActividadDocumentosController } from './actividad-documentos.controller';
 import { ActividadDocumentosService } from './actividad-documentos.service';
+import { ListaMaestraController } from './lista-maestra.controller';
+import { ListaMaestraService } from './lista-maestra.service';
 
 @Module({
-  controllers: [CarpetasController, ArchivosController, AniosKpisController, ActividadDocumentosController],
+  controllers: [
+    CarpetasController,
+    ArchivosController,
+    AniosKpisController,
+    ActividadDocumentosController,
+    ListaMaestraController,
+  ],
   providers: [
     CarpetasService,
     ArchivosService,
     AniosKpisService,
     ActividadDocumentosService,
+    ListaMaestraService,
     SupabaseStorageService,
     AccesoDocumentosService,
     AccesoCarpetaGuard,

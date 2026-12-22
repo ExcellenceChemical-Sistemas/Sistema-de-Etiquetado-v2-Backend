@@ -51,6 +51,7 @@ function crearPrisma() {
 }
 
 const actividad = { registrar: jest.fn(async () => undefined) };
+const lectura = { estadoDe: jest.fn(async () => new Map()) };
 
 describe('anioDeRaizIso', () => {
   it('saca el año del nombre de la raíz', () => {
@@ -63,7 +64,11 @@ describe('anioDeRaizIso', () => {
 describe('ListaMaestraService', () => {
   it('sin año usa el más nuevo y separa vigentes de obsoletos', async () => {
     const prisma = crearPrisma();
-    const service = new ListaMaestraService(prisma as any, actividad as any);
+    const service = new ListaMaestraService(
+      prisma as any,
+      actividad as any,
+      lectura as any,
+    );
     const r = await service.obtener();
     expect(r.anio).toBe(2027);
     expect(r.anios).toEqual([2027, 2026]);
@@ -100,6 +105,7 @@ describe('ListaMaestraService', () => {
     const r = await new ListaMaestraService(
       prisma as any,
       actividad as any,
+      lectura as any,
     ).obtener(2026);
     expect(r.anio).toBe(2026);
     expect(prisma.archivo.findMany).toHaveBeenCalledWith(
@@ -111,6 +117,7 @@ describe('ListaMaestraService', () => {
     const service = new ListaMaestraService(
       crearPrisma() as any,
       actividad as any,
+      lectura as any,
     );
     await expect(service.obtener(2020)).rejects.toBeInstanceOf(
       NotFoundException,
@@ -134,6 +141,7 @@ describe('marcarRevisado', () => {
     const service = new ListaMaestraService(
       prisma as any,
       { registrar } as any,
+      lectura as any,
     );
     const r = await service.marcarRevisado(1, usuario, '  Sin cambios  ');
     expect(prisma.archivo.update).toHaveBeenCalledWith(
@@ -156,7 +164,11 @@ describe('marcarRevisado', () => {
 
   it('rechaza lo que no es un vigente de ISO', async () => {
     const prisma = crearPrisma();
-    const service = new ListaMaestraService(prisma as any, actividad as any);
+    const service = new ListaMaestraService(
+      prisma as any,
+      actividad as any,
+      lectura as any,
+    );
     prisma.archivo.findUnique.mockResolvedValueOnce({
       id: 2,
       nombre: 'x.pdf',
@@ -186,7 +198,11 @@ describe('resumenRevision', () => {
       },
       { fechaSubida: new Date('2026-06-01T00:00:00Z'), ultimaRevisionEn: null },
     ]) as any;
-    const service = new ListaMaestraService(prisma as any, actividad as any);
+    const service = new ListaMaestraService(
+      prisma as any,
+      actividad as any,
+      lectura as any,
+    );
     const r = await service.resumenRevision(new Date('2026-12-31T00:00:00Z'));
     expect(r).toEqual({ vencidos: 1, porVencer: 1 });
     expect(prisma.archivo.findMany).toHaveBeenCalledWith(

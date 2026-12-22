@@ -24,6 +24,7 @@ import { RequiereAccesoCarpeta } from '../common/decorators/requiere-acceso-carp
 import { PasarObsoletoDto } from './dto/pasar-obsoleto.dto';
 import { ActividadDocumentosService } from './actividad-documentos.service';
 import { MotivoObsoleto } from '../generated/prisma';
+import { LecturaDocumentosService } from './lectura-documentos.service';
 
 /** Cómo se lee el motivo en el registro de actividad (mismas palabras que el frontend). */
 const MOTIVOS_OBSOLETO: Record<MotivoObsoleto, string> = {
@@ -46,6 +47,7 @@ export class ArchivosController {
   constructor(
     private readonly archivosService: ArchivosService,
     private readonly actividad: ActividadDocumentosService,
+    private readonly lectura: LecturaDocumentosService,
   ) {}
 
   // Cada acción sobre un documento queda en el registro de actividad (evidencia
@@ -94,6 +96,14 @@ export class ArchivosController {
       detalle ? `${motivo}: ${detalle}` : motivo,
     );
     return archivo;
+  }
+
+  @Post('archivos/:id/leido')
+  // "Lo leí" (confirmación de lectura de un vigente de ISO). Alcanza con poder verlo:
+  // confirmar es sobre uno mismo, no cambia el documento. Registra LEIDO la primera vez.
+  @RequiereAccesoCarpeta({ accion: 'ver', esArchivo: true }) // :id acá es archivoId
+  confirmarLectura(@Param('id', ParseIntPipe) id: number, @Req() req: Request) {
+    return this.lectura.confirmar(id, actor(req));
   }
 
   @Delete('archivos/:id')

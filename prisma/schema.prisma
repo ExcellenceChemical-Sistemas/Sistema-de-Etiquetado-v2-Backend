@@ -396,6 +396,7 @@ enum TipoNotificacion {
   PEDIDO_RECIBIDO_SIN_AVISO
   RESUMEN_DIARIO
   REVISION_DOCUMENTOS
+  LECTURA_PENDIENTE
 }
 
 // Suscripción del navegador a Web Push (PushSubscription del navegador), una fila por
@@ -604,8 +605,27 @@ model Archivo {
   ultimaRevisionPorId     Int?
   ultimaRevisionPorNombre String?
 
+  confirmacionesLectura ConfirmacionLectura[]
+
   @@index([carpetaId])
   @@map("archivos")
+}
+
+/// Confirmación de lectura de un documento vigente de ISO (ISO 9001 7.3, toma de
+/// conciencia): quién dijo "lo leí" y cuándo. Una por persona y documento; se borra con
+/// el documento. El usuario va copiado, sin FK, igual que en el registro de actividad.
+/// Ver lectura-documentos.service.ts.
+model ConfirmacionLectura {
+  id            Int      @id @default(autoincrement())
+  archivoId     Int
+  archivo       Archivo  @relation(fields: [archivoId], references: [id], onDelete: Cascade)
+  usuarioId     Int
+  usuarioNombre String
+  leidoEn       DateTime @default(now())
+
+  @@unique([archivoId, usuarioId])
+  @@index([usuarioId])
+  @@map("confirmaciones_lectura")
 }
 
 model AccesoIndicador {

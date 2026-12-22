@@ -15,6 +15,7 @@ export const ACCIONES_DOCUMENTO = [
   'ELIMINADO',
   'PASADO_A_OBSOLETO',
   'REVISADO',
+  'LEIDO',
 ] as const;
 export type AccionDocumento = (typeof ACCIONES_DOCUMENTO)[number];
 

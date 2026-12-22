@@ -25,7 +25,11 @@ function armar() {
     registrarPorId: jest.fn(async () => undefined),
   };
   return {
-    controller: new ArchivosController(archivos as any, actividad as any),
+    controller: new ArchivosController(
+      archivos as any,
+      actividad as any,
+      {} as any,
+    ),
     archivos,
     actividad,
   };

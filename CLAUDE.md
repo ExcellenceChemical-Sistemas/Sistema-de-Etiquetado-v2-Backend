@@ -112,7 +112,9 @@ loads the mirror row with `permisos` + `accesosIndicador` + `accesoIso`, and att
   `ArchivosController` (`ActividadDocumentosService`; read at `GET /documentos/actividad`, `EsAdminKpisGuard`) — a new
   file route must log too. `GET /documentos/lista-maestra` (`ListaMaestraService`, same guard) lists an ISO year's current
   and obsolete documents, with each current one's yearly review (`revision-documentos.ts`; `POST …/:archivoId/revisado`;
-  weekly `AvisoRevisionService` notification `REVISION_DOCUMENTOS`). See the context doc.
+  weekly `AvisoRevisionService` notification `REVISION_DOCUMENTOS`). Read confirmations: `ConfirmacionLectura`,
+  `LecturaDocumentosService` (`POST /archivos/:id/leido`, `GET /documentos/lecturas/pendientes`, weekly
+  `AvisoLecturaService` notification `LECTURA_PENDIENTE`). See the context doc.
   File actions: `obsoleto` (`POST /archivos/:id/obsoleto`, moves a current ISO-root document into that year's
   Obsoleto folder with a motive; `esAdmin` or `gestionaObsoleto`, see `puedePasarAObsoleto`), `ver`, `abrir` (in-app viewer: `GET /archivos/:id/contenido` streams the PDF bytes behind the session;
   same as `descargar` except an ISO PDF opens with `puedeVer`) and `descargar` (`GET /archivos/:id/url`, the signed URL —

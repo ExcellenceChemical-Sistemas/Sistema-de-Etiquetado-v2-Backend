@@ -99,6 +99,14 @@ export type Carpeta = $Result.DefaultSelection<Prisma.$CarpetaPayload>
  */
 export type Archivo = $Result.DefaultSelection<Prisma.$ArchivoPayload>
 /**
+ * Model ConfirmacionLectura
+ * Confirmación de lectura de un documento vigente de ISO (ISO 9001 7.3, toma de
+ * conciencia): quién dijo "lo leí" y cuándo. Una por persona y documento; se borra con
+ * el documento. El usuario va copiado, sin FK, igual que en el registro de actividad.
+ * Ver lectura-documentos.service.ts.
+ */
+export type ConfirmacionLectura = $Result.DefaultSelection<Prisma.$ConfirmacionLecturaPayload>
+/**
  * Model AccesoIndicador
  * 
  */
@@ -181,7 +189,8 @@ export const TipoNotificacion: {
   COTIZACION_RESPUESTA_LENTA: 'COTIZACION_RESPUESTA_LENTA',
   PEDIDO_RECIBIDO_SIN_AVISO: 'PEDIDO_RECIBIDO_SIN_AVISO',
   RESUMEN_DIARIO: 'RESUMEN_DIARIO',
-  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS'
+  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS',
+  LECTURA_PENDIENTE: 'LECTURA_PENDIENTE'
 };
 
 export type TipoNotificacion = (typeof TipoNotificacion)[keyof typeof TipoNotificacion]
@@ -573,6 +582,16 @@ export class PrismaClient<
     * ```
     */
   get archivo(): Prisma.ArchivoDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.confirmacionLectura`: Exposes CRUD operations for the **ConfirmacionLectura** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ConfirmacionLecturas
+    * const confirmacionLecturas = await prisma.confirmacionLectura.findMany()
+    * ```
+    */
+  get confirmacionLectura(): Prisma.ConfirmacionLecturaDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.accesoIndicador`: Exposes CRUD operations for the **AccesoIndicador** model.
@@ -1077,6 +1096,7 @@ export namespace Prisma {
     Ausencia: 'Ausencia',
     Carpeta: 'Carpeta',
     Archivo: 'Archivo',
+    ConfirmacionLectura: 'ConfirmacionLectura',
     AccesoIndicador: 'AccesoIndicador',
     AccesoISO: 'AccesoISO',
     RegistroAuditoria: 'RegistroAuditoria',
@@ -1096,7 +1116,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "usuario" | "permiso" | "fabricante" | "proveedor" | "producto" | "plantilla" | "lote" | "trabajoImpresion" | "cliente" | "pedido" | "notificacion" | "suscripcionPush" | "cotizacion" | "cotizacionHistorial" | "ausencia" | "carpeta" | "archivo" | "accesoIndicador" | "accesoISO" | "registroAuditoria" | "registroActividadDocumento"
+      modelProps: "usuario" | "permiso" | "fabricante" | "proveedor" | "producto" | "plantilla" | "lote" | "trabajoImpresion" | "cliente" | "pedido" | "notificacion" | "suscripcionPush" | "cotizacion" | "cotizacionHistorial" | "ausencia" | "carpeta" | "archivo" | "confirmacionLectura" | "accesoIndicador" | "accesoISO" | "registroAuditoria" | "registroActividadDocumento"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2358,6 +2378,80 @@ export namespace Prisma {
           }
         }
       }
+      ConfirmacionLectura: {
+        payload: Prisma.$ConfirmacionLecturaPayload<ExtArgs>
+        fields: Prisma.ConfirmacionLecturaFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ConfirmacionLecturaFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ConfirmacionLecturaFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          findFirst: {
+            args: Prisma.ConfirmacionLecturaFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ConfirmacionLecturaFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          findMany: {
+            args: Prisma.ConfirmacionLecturaFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>[]
+          }
+          create: {
+            args: Prisma.ConfirmacionLecturaCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          createMany: {
+            args: Prisma.ConfirmacionLecturaCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ConfirmacionLecturaCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>[]
+          }
+          delete: {
+            args: Prisma.ConfirmacionLecturaDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          update: {
+            args: Prisma.ConfirmacionLecturaUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          deleteMany: {
+            args: Prisma.ConfirmacionLecturaDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ConfirmacionLecturaUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ConfirmacionLecturaUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>[]
+          }
+          upsert: {
+            args: Prisma.ConfirmacionLecturaUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ConfirmacionLecturaPayload>
+          }
+          aggregate: {
+            args: Prisma.ConfirmacionLecturaAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateConfirmacionLectura>
+          }
+          groupBy: {
+            args: Prisma.ConfirmacionLecturaGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ConfirmacionLecturaGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ConfirmacionLecturaCountArgs<ExtArgs>
+            result: $Utils.Optional<ConfirmacionLecturaCountAggregateOutputType> | number
+          }
+        }
+      }
       AccesoIndicador: {
         payload: Prisma.$AccesoIndicadorPayload<ExtArgs>
         fields: Prisma.AccesoIndicadorFieldRefs
@@ -2794,6 +2888,7 @@ export namespace Prisma {
     ausencia?: AusenciaOmit
     carpeta?: CarpetaOmit
     archivo?: ArchivoOmit
+    confirmacionLectura?: ConfirmacionLecturaOmit
     accesoIndicador?: AccesoIndicadorOmit
     accesoISO?: AccesoISOOmit
     registroAuditoria?: RegistroAuditoriaOmit
@@ -3324,6 +3419,37 @@ export namespace Prisma {
    */
   export type CarpetaCountOutputTypeCountArchivosArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ArchivoWhereInput
+  }
+
+
+  /**
+   * Count Type ArchivoCountOutputType
+   */
+
+  export type ArchivoCountOutputType = {
+    confirmacionesLectura: number
+  }
+
+  export type ArchivoCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    confirmacionesLectura?: boolean | ArchivoCountOutputTypeCountConfirmacionesLecturaArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * ArchivoCountOutputType without action
+   */
+  export type ArchivoCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ArchivoCountOutputType
+     */
+    select?: ArchivoCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * ArchivoCountOutputType without action
+   */
+  export type ArchivoCountOutputTypeCountConfirmacionesLecturaArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConfirmacionLecturaWhereInput
   }
 
 
@@ -23366,6 +23492,8 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: boolean
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
+    confirmacionesLectura?: boolean | Archivo$confirmacionesLecturaArgs<ExtArgs>
+    _count?: boolean | ArchivoCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["archivo"]>
 
   export type ArchivoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -23430,6 +23558,8 @@ export namespace Prisma {
   export type ArchivoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
     subidoPor?: boolean | UsuarioDefaultArgs<ExtArgs>
+    confirmacionesLectura?: boolean | Archivo$confirmacionesLecturaArgs<ExtArgs>
+    _count?: boolean | ArchivoCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ArchivoIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     carpeta?: boolean | CarpetaDefaultArgs<ExtArgs>
@@ -23445,6 +23575,7 @@ export namespace Prisma {
     objects: {
       carpeta: Prisma.$CarpetaPayload<ExtArgs>
       subidoPor: Prisma.$UsuarioPayload<ExtArgs>
+      confirmacionesLectura: Prisma.$ConfirmacionLecturaPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: number
@@ -23868,6 +23999,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     carpeta<T extends CarpetaDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CarpetaDefaultArgs<ExtArgs>>): Prisma__CarpetaClient<$Result.GetResult<Prisma.$CarpetaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     subidoPor<T extends UsuarioDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UsuarioDefaultArgs<ExtArgs>>): Prisma__UsuarioClient<$Result.GetResult<Prisma.$UsuarioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    confirmacionesLectura<T extends Archivo$confirmacionesLecturaArgs<ExtArgs> = {}>(args?: Subset<T, Archivo$confirmacionesLecturaArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -24313,6 +24445,30 @@ export namespace Prisma {
   }
 
   /**
+   * Archivo.confirmacionesLectura
+   */
+  export type Archivo$confirmacionesLecturaArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    where?: ConfirmacionLecturaWhereInput
+    orderBy?: ConfirmacionLecturaOrderByWithRelationInput | ConfirmacionLecturaOrderByWithRelationInput[]
+    cursor?: ConfirmacionLecturaWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ConfirmacionLecturaScalarFieldEnum | ConfirmacionLecturaScalarFieldEnum[]
+  }
+
+  /**
    * Archivo without action
    */
   export type ArchivoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -24328,6 +24484,1111 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ArchivoInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ConfirmacionLectura
+   */
+
+  export type AggregateConfirmacionLectura = {
+    _count: ConfirmacionLecturaCountAggregateOutputType | null
+    _avg: ConfirmacionLecturaAvgAggregateOutputType | null
+    _sum: ConfirmacionLecturaSumAggregateOutputType | null
+    _min: ConfirmacionLecturaMinAggregateOutputType | null
+    _max: ConfirmacionLecturaMaxAggregateOutputType | null
+  }
+
+  export type ConfirmacionLecturaAvgAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    usuarioId: number | null
+  }
+
+  export type ConfirmacionLecturaSumAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    usuarioId: number | null
+  }
+
+  export type ConfirmacionLecturaMinAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    usuarioId: number | null
+    usuarioNombre: string | null
+    leidoEn: Date | null
+  }
+
+  export type ConfirmacionLecturaMaxAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    usuarioId: number | null
+    usuarioNombre: string | null
+    leidoEn: Date | null
+  }
+
+  export type ConfirmacionLecturaCountAggregateOutputType = {
+    id: number
+    archivoId: number
+    usuarioId: number
+    usuarioNombre: number
+    leidoEn: number
+    _all: number
+  }
+
+
+  export type ConfirmacionLecturaAvgAggregateInputType = {
+    id?: true
+    archivoId?: true
+    usuarioId?: true
+  }
+
+  export type ConfirmacionLecturaSumAggregateInputType = {
+    id?: true
+    archivoId?: true
+    usuarioId?: true
+  }
+
+  export type ConfirmacionLecturaMinAggregateInputType = {
+    id?: true
+    archivoId?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    leidoEn?: true
+  }
+
+  export type ConfirmacionLecturaMaxAggregateInputType = {
+    id?: true
+    archivoId?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    leidoEn?: true
+  }
+
+  export type ConfirmacionLecturaCountAggregateInputType = {
+    id?: true
+    archivoId?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    leidoEn?: true
+    _all?: true
+  }
+
+  export type ConfirmacionLecturaAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConfirmacionLectura to aggregate.
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConfirmacionLecturas to fetch.
+     */
+    orderBy?: ConfirmacionLecturaOrderByWithRelationInput | ConfirmacionLecturaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ConfirmacionLecturaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConfirmacionLecturas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConfirmacionLecturas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ConfirmacionLecturas
+    **/
+    _count?: true | ConfirmacionLecturaCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ConfirmacionLecturaAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ConfirmacionLecturaSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ConfirmacionLecturaMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ConfirmacionLecturaMaxAggregateInputType
+  }
+
+  export type GetConfirmacionLecturaAggregateType<T extends ConfirmacionLecturaAggregateArgs> = {
+        [P in keyof T & keyof AggregateConfirmacionLectura]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateConfirmacionLectura[P]>
+      : GetScalarType<T[P], AggregateConfirmacionLectura[P]>
+  }
+
+
+
+
+  export type ConfirmacionLecturaGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ConfirmacionLecturaWhereInput
+    orderBy?: ConfirmacionLecturaOrderByWithAggregationInput | ConfirmacionLecturaOrderByWithAggregationInput[]
+    by: ConfirmacionLecturaScalarFieldEnum[] | ConfirmacionLecturaScalarFieldEnum
+    having?: ConfirmacionLecturaScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ConfirmacionLecturaCountAggregateInputType | true
+    _avg?: ConfirmacionLecturaAvgAggregateInputType
+    _sum?: ConfirmacionLecturaSumAggregateInputType
+    _min?: ConfirmacionLecturaMinAggregateInputType
+    _max?: ConfirmacionLecturaMaxAggregateInputType
+  }
+
+  export type ConfirmacionLecturaGroupByOutputType = {
+    id: number
+    archivoId: number
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn: Date
+    _count: ConfirmacionLecturaCountAggregateOutputType | null
+    _avg: ConfirmacionLecturaAvgAggregateOutputType | null
+    _sum: ConfirmacionLecturaSumAggregateOutputType | null
+    _min: ConfirmacionLecturaMinAggregateOutputType | null
+    _max: ConfirmacionLecturaMaxAggregateOutputType | null
+  }
+
+  type GetConfirmacionLecturaGroupByPayload<T extends ConfirmacionLecturaGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ConfirmacionLecturaGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ConfirmacionLecturaGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ConfirmacionLecturaGroupByOutputType[P]>
+            : GetScalarType<T[P], ConfirmacionLecturaGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ConfirmacionLecturaSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    archivoId?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    leidoEn?: boolean
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["confirmacionLectura"]>
+
+  export type ConfirmacionLecturaSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    archivoId?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    leidoEn?: boolean
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["confirmacionLectura"]>
+
+  export type ConfirmacionLecturaSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    archivoId?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    leidoEn?: boolean
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["confirmacionLectura"]>
+
+  export type ConfirmacionLecturaSelectScalar = {
+    id?: boolean
+    archivoId?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    leidoEn?: boolean
+  }
+
+  export type ConfirmacionLecturaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "archivoId" | "usuarioId" | "usuarioNombre" | "leidoEn", ExtArgs["result"]["confirmacionLectura"]>
+  export type ConfirmacionLecturaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }
+  export type ConfirmacionLecturaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }
+  export type ConfirmacionLecturaIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    archivo?: boolean | ArchivoDefaultArgs<ExtArgs>
+  }
+
+  export type $ConfirmacionLecturaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ConfirmacionLectura"
+    objects: {
+      archivo: Prisma.$ArchivoPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      archivoId: number
+      usuarioId: number
+      usuarioNombre: string
+      leidoEn: Date
+    }, ExtArgs["result"]["confirmacionLectura"]>
+    composites: {}
+  }
+
+  type ConfirmacionLecturaGetPayload<S extends boolean | null | undefined | ConfirmacionLecturaDefaultArgs> = $Result.GetResult<Prisma.$ConfirmacionLecturaPayload, S>
+
+  type ConfirmacionLecturaCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ConfirmacionLecturaFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ConfirmacionLecturaCountAggregateInputType | true
+    }
+
+  export interface ConfirmacionLecturaDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ConfirmacionLectura'], meta: { name: 'ConfirmacionLectura' } }
+    /**
+     * Find zero or one ConfirmacionLectura that matches the filter.
+     * @param {ConfirmacionLecturaFindUniqueArgs} args - Arguments to find a ConfirmacionLectura
+     * @example
+     * // Get one ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ConfirmacionLecturaFindUniqueArgs>(args: SelectSubset<T, ConfirmacionLecturaFindUniqueArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ConfirmacionLectura that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ConfirmacionLecturaFindUniqueOrThrowArgs} args - Arguments to find a ConfirmacionLectura
+     * @example
+     * // Get one ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ConfirmacionLecturaFindUniqueOrThrowArgs>(args: SelectSubset<T, ConfirmacionLecturaFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConfirmacionLectura that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaFindFirstArgs} args - Arguments to find a ConfirmacionLectura
+     * @example
+     * // Get one ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ConfirmacionLecturaFindFirstArgs>(args?: SelectSubset<T, ConfirmacionLecturaFindFirstArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ConfirmacionLectura that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaFindFirstOrThrowArgs} args - Arguments to find a ConfirmacionLectura
+     * @example
+     * // Get one ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ConfirmacionLecturaFindFirstOrThrowArgs>(args?: SelectSubset<T, ConfirmacionLecturaFindFirstOrThrowArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ConfirmacionLecturas that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ConfirmacionLecturas
+     * const confirmacionLecturas = await prisma.confirmacionLectura.findMany()
+     * 
+     * // Get first 10 ConfirmacionLecturas
+     * const confirmacionLecturas = await prisma.confirmacionLectura.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const confirmacionLecturaWithIdOnly = await prisma.confirmacionLectura.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ConfirmacionLecturaFindManyArgs>(args?: SelectSubset<T, ConfirmacionLecturaFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ConfirmacionLectura.
+     * @param {ConfirmacionLecturaCreateArgs} args - Arguments to create a ConfirmacionLectura.
+     * @example
+     * // Create one ConfirmacionLectura
+     * const ConfirmacionLectura = await prisma.confirmacionLectura.create({
+     *   data: {
+     *     // ... data to create a ConfirmacionLectura
+     *   }
+     * })
+     * 
+     */
+    create<T extends ConfirmacionLecturaCreateArgs>(args: SelectSubset<T, ConfirmacionLecturaCreateArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ConfirmacionLecturas.
+     * @param {ConfirmacionLecturaCreateManyArgs} args - Arguments to create many ConfirmacionLecturas.
+     * @example
+     * // Create many ConfirmacionLecturas
+     * const confirmacionLectura = await prisma.confirmacionLectura.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ConfirmacionLecturaCreateManyArgs>(args?: SelectSubset<T, ConfirmacionLecturaCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ConfirmacionLecturas and returns the data saved in the database.
+     * @param {ConfirmacionLecturaCreateManyAndReturnArgs} args - Arguments to create many ConfirmacionLecturas.
+     * @example
+     * // Create many ConfirmacionLecturas
+     * const confirmacionLectura = await prisma.confirmacionLectura.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ConfirmacionLecturas and only return the `id`
+     * const confirmacionLecturaWithIdOnly = await prisma.confirmacionLectura.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ConfirmacionLecturaCreateManyAndReturnArgs>(args?: SelectSubset<T, ConfirmacionLecturaCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ConfirmacionLectura.
+     * @param {ConfirmacionLecturaDeleteArgs} args - Arguments to delete one ConfirmacionLectura.
+     * @example
+     * // Delete one ConfirmacionLectura
+     * const ConfirmacionLectura = await prisma.confirmacionLectura.delete({
+     *   where: {
+     *     // ... filter to delete one ConfirmacionLectura
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ConfirmacionLecturaDeleteArgs>(args: SelectSubset<T, ConfirmacionLecturaDeleteArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ConfirmacionLectura.
+     * @param {ConfirmacionLecturaUpdateArgs} args - Arguments to update one ConfirmacionLectura.
+     * @example
+     * // Update one ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ConfirmacionLecturaUpdateArgs>(args: SelectSubset<T, ConfirmacionLecturaUpdateArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ConfirmacionLecturas.
+     * @param {ConfirmacionLecturaDeleteManyArgs} args - Arguments to filter ConfirmacionLecturas to delete.
+     * @example
+     * // Delete a few ConfirmacionLecturas
+     * const { count } = await prisma.confirmacionLectura.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ConfirmacionLecturaDeleteManyArgs>(args?: SelectSubset<T, ConfirmacionLecturaDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConfirmacionLecturas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ConfirmacionLecturas
+     * const confirmacionLectura = await prisma.confirmacionLectura.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ConfirmacionLecturaUpdateManyArgs>(args: SelectSubset<T, ConfirmacionLecturaUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ConfirmacionLecturas and returns the data updated in the database.
+     * @param {ConfirmacionLecturaUpdateManyAndReturnArgs} args - Arguments to update many ConfirmacionLecturas.
+     * @example
+     * // Update many ConfirmacionLecturas
+     * const confirmacionLectura = await prisma.confirmacionLectura.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ConfirmacionLecturas and only return the `id`
+     * const confirmacionLecturaWithIdOnly = await prisma.confirmacionLectura.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ConfirmacionLecturaUpdateManyAndReturnArgs>(args: SelectSubset<T, ConfirmacionLecturaUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ConfirmacionLectura.
+     * @param {ConfirmacionLecturaUpsertArgs} args - Arguments to update or create a ConfirmacionLectura.
+     * @example
+     * // Update or create a ConfirmacionLectura
+     * const confirmacionLectura = await prisma.confirmacionLectura.upsert({
+     *   create: {
+     *     // ... data to create a ConfirmacionLectura
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ConfirmacionLectura we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ConfirmacionLecturaUpsertArgs>(args: SelectSubset<T, ConfirmacionLecturaUpsertArgs<ExtArgs>>): Prisma__ConfirmacionLecturaClient<$Result.GetResult<Prisma.$ConfirmacionLecturaPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ConfirmacionLecturas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaCountArgs} args - Arguments to filter ConfirmacionLecturas to count.
+     * @example
+     * // Count the number of ConfirmacionLecturas
+     * const count = await prisma.confirmacionLectura.count({
+     *   where: {
+     *     // ... the filter for the ConfirmacionLecturas we want to count
+     *   }
+     * })
+    **/
+    count<T extends ConfirmacionLecturaCountArgs>(
+      args?: Subset<T, ConfirmacionLecturaCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ConfirmacionLecturaCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ConfirmacionLectura.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ConfirmacionLecturaAggregateArgs>(args: Subset<T, ConfirmacionLecturaAggregateArgs>): Prisma.PrismaPromise<GetConfirmacionLecturaAggregateType<T>>
+
+    /**
+     * Group by ConfirmacionLectura.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ConfirmacionLecturaGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ConfirmacionLecturaGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ConfirmacionLecturaGroupByArgs['orderBy'] }
+        : { orderBy?: ConfirmacionLecturaGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ConfirmacionLecturaGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetConfirmacionLecturaGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ConfirmacionLectura model
+   */
+  readonly fields: ConfirmacionLecturaFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ConfirmacionLectura.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ConfirmacionLecturaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    archivo<T extends ArchivoDefaultArgs<ExtArgs> = {}>(args?: Subset<T, ArchivoDefaultArgs<ExtArgs>>): Prisma__ArchivoClient<$Result.GetResult<Prisma.$ArchivoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ConfirmacionLectura model
+   */
+  interface ConfirmacionLecturaFieldRefs {
+    readonly id: FieldRef<"ConfirmacionLectura", 'Int'>
+    readonly archivoId: FieldRef<"ConfirmacionLectura", 'Int'>
+    readonly usuarioId: FieldRef<"ConfirmacionLectura", 'Int'>
+    readonly usuarioNombre: FieldRef<"ConfirmacionLectura", 'String'>
+    readonly leidoEn: FieldRef<"ConfirmacionLectura", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ConfirmacionLectura findUnique
+   */
+  export type ConfirmacionLecturaFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter, which ConfirmacionLectura to fetch.
+     */
+    where: ConfirmacionLecturaWhereUniqueInput
+  }
+
+  /**
+   * ConfirmacionLectura findUniqueOrThrow
+   */
+  export type ConfirmacionLecturaFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter, which ConfirmacionLectura to fetch.
+     */
+    where: ConfirmacionLecturaWhereUniqueInput
+  }
+
+  /**
+   * ConfirmacionLectura findFirst
+   */
+  export type ConfirmacionLecturaFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter, which ConfirmacionLectura to fetch.
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConfirmacionLecturas to fetch.
+     */
+    orderBy?: ConfirmacionLecturaOrderByWithRelationInput | ConfirmacionLecturaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConfirmacionLecturas.
+     */
+    cursor?: ConfirmacionLecturaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConfirmacionLecturas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConfirmacionLecturas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConfirmacionLecturas.
+     */
+    distinct?: ConfirmacionLecturaScalarFieldEnum | ConfirmacionLecturaScalarFieldEnum[]
+  }
+
+  /**
+   * ConfirmacionLectura findFirstOrThrow
+   */
+  export type ConfirmacionLecturaFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter, which ConfirmacionLectura to fetch.
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConfirmacionLecturas to fetch.
+     */
+    orderBy?: ConfirmacionLecturaOrderByWithRelationInput | ConfirmacionLecturaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ConfirmacionLecturas.
+     */
+    cursor?: ConfirmacionLecturaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConfirmacionLecturas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConfirmacionLecturas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConfirmacionLecturas.
+     */
+    distinct?: ConfirmacionLecturaScalarFieldEnum | ConfirmacionLecturaScalarFieldEnum[]
+  }
+
+  /**
+   * ConfirmacionLectura findMany
+   */
+  export type ConfirmacionLecturaFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter, which ConfirmacionLecturas to fetch.
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ConfirmacionLecturas to fetch.
+     */
+    orderBy?: ConfirmacionLecturaOrderByWithRelationInput | ConfirmacionLecturaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ConfirmacionLecturas.
+     */
+    cursor?: ConfirmacionLecturaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ConfirmacionLecturas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ConfirmacionLecturas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ConfirmacionLecturas.
+     */
+    distinct?: ConfirmacionLecturaScalarFieldEnum | ConfirmacionLecturaScalarFieldEnum[]
+  }
+
+  /**
+   * ConfirmacionLectura create
+   */
+  export type ConfirmacionLecturaCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ConfirmacionLectura.
+     */
+    data: XOR<ConfirmacionLecturaCreateInput, ConfirmacionLecturaUncheckedCreateInput>
+  }
+
+  /**
+   * ConfirmacionLectura createMany
+   */
+  export type ConfirmacionLecturaCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ConfirmacionLecturas.
+     */
+    data: ConfirmacionLecturaCreateManyInput | ConfirmacionLecturaCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ConfirmacionLectura createManyAndReturn
+   */
+  export type ConfirmacionLecturaCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * The data used to create many ConfirmacionLecturas.
+     */
+    data: ConfirmacionLecturaCreateManyInput | ConfirmacionLecturaCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConfirmacionLectura update
+   */
+  export type ConfirmacionLecturaUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ConfirmacionLectura.
+     */
+    data: XOR<ConfirmacionLecturaUpdateInput, ConfirmacionLecturaUncheckedUpdateInput>
+    /**
+     * Choose, which ConfirmacionLectura to update.
+     */
+    where: ConfirmacionLecturaWhereUniqueInput
+  }
+
+  /**
+   * ConfirmacionLectura updateMany
+   */
+  export type ConfirmacionLecturaUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ConfirmacionLecturas.
+     */
+    data: XOR<ConfirmacionLecturaUpdateManyMutationInput, ConfirmacionLecturaUncheckedUpdateManyInput>
+    /**
+     * Filter which ConfirmacionLecturas to update
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * Limit how many ConfirmacionLecturas to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConfirmacionLectura updateManyAndReturn
+   */
+  export type ConfirmacionLecturaUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * The data used to update ConfirmacionLecturas.
+     */
+    data: XOR<ConfirmacionLecturaUpdateManyMutationInput, ConfirmacionLecturaUncheckedUpdateManyInput>
+    /**
+     * Filter which ConfirmacionLecturas to update
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * Limit how many ConfirmacionLecturas to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ConfirmacionLectura upsert
+   */
+  export type ConfirmacionLecturaUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ConfirmacionLectura to update in case it exists.
+     */
+    where: ConfirmacionLecturaWhereUniqueInput
+    /**
+     * In case the ConfirmacionLectura found by the `where` argument doesn't exist, create a new ConfirmacionLectura with this data.
+     */
+    create: XOR<ConfirmacionLecturaCreateInput, ConfirmacionLecturaUncheckedCreateInput>
+    /**
+     * In case the ConfirmacionLectura was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ConfirmacionLecturaUpdateInput, ConfirmacionLecturaUncheckedUpdateInput>
+  }
+
+  /**
+   * ConfirmacionLectura delete
+   */
+  export type ConfirmacionLecturaDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
+    /**
+     * Filter which ConfirmacionLectura to delete.
+     */
+    where: ConfirmacionLecturaWhereUniqueInput
+  }
+
+  /**
+   * ConfirmacionLectura deleteMany
+   */
+  export type ConfirmacionLecturaDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ConfirmacionLecturas to delete
+     */
+    where?: ConfirmacionLecturaWhereInput
+    /**
+     * Limit how many ConfirmacionLecturas to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ConfirmacionLectura without action
+   */
+  export type ConfirmacionLecturaDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ConfirmacionLectura
+     */
+    select?: ConfirmacionLecturaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ConfirmacionLectura
+     */
+    omit?: ConfirmacionLecturaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ConfirmacionLecturaInclude<ExtArgs> | null
   }
 
 
@@ -29129,6 +30390,17 @@ export namespace Prisma {
   export type ArchivoScalarFieldEnum = (typeof ArchivoScalarFieldEnum)[keyof typeof ArchivoScalarFieldEnum]
 
 
+  export const ConfirmacionLecturaScalarFieldEnum: {
+    id: 'id',
+    archivoId: 'archivoId',
+    usuarioId: 'usuarioId',
+    usuarioNombre: 'usuarioNombre',
+    leidoEn: 'leidoEn'
+  };
+
+  export type ConfirmacionLecturaScalarFieldEnum = (typeof ConfirmacionLecturaScalarFieldEnum)[keyof typeof ConfirmacionLecturaScalarFieldEnum]
+
+
   export const AccesoIndicadorScalarFieldEnum: {
     id: 'id',
     usuarioId: 'usuarioId',
@@ -30906,6 +32178,7 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
+    confirmacionesLectura?: ConfirmacionLecturaListRelationFilter
   }
 
   export type ArchivoOrderByWithRelationInput = {
@@ -30926,6 +32199,7 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: SortOrderInput | SortOrder
     carpeta?: CarpetaOrderByWithRelationInput
     subidoPor?: UsuarioOrderByWithRelationInput
+    confirmacionesLectura?: ConfirmacionLecturaOrderByRelationAggregateInput
   }
 
   export type ArchivoWhereUniqueInput = Prisma.AtLeast<{
@@ -30949,6 +32223,7 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: StringNullableFilter<"Archivo"> | string | null
     carpeta?: XOR<CarpetaScalarRelationFilter, CarpetaWhereInput>
     subidoPor?: XOR<UsuarioScalarRelationFilter, UsuarioWhereInput>
+    confirmacionesLectura?: ConfirmacionLecturaListRelationFilter
   }, "id">
 
   export type ArchivoOrderByWithAggregationInput = {
@@ -30993,6 +32268,64 @@ export namespace Prisma {
     ultimaRevisionEn?: DateTimeNullableWithAggregatesFilter<"Archivo"> | Date | string | null
     ultimaRevisionPorId?: IntNullableWithAggregatesFilter<"Archivo"> | number | null
     ultimaRevisionPorNombre?: StringNullableWithAggregatesFilter<"Archivo"> | string | null
+  }
+
+  export type ConfirmacionLecturaWhereInput = {
+    AND?: ConfirmacionLecturaWhereInput | ConfirmacionLecturaWhereInput[]
+    OR?: ConfirmacionLecturaWhereInput[]
+    NOT?: ConfirmacionLecturaWhereInput | ConfirmacionLecturaWhereInput[]
+    id?: IntFilter<"ConfirmacionLectura"> | number
+    archivoId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioNombre?: StringFilter<"ConfirmacionLectura"> | string
+    leidoEn?: DateTimeFilter<"ConfirmacionLectura"> | Date | string
+    archivo?: XOR<ArchivoScalarRelationFilter, ArchivoWhereInput>
+  }
+
+  export type ConfirmacionLecturaOrderByWithRelationInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    leidoEn?: SortOrder
+    archivo?: ArchivoOrderByWithRelationInput
+  }
+
+  export type ConfirmacionLecturaWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    archivoId_usuarioId?: ConfirmacionLecturaArchivoIdUsuarioIdCompoundUniqueInput
+    AND?: ConfirmacionLecturaWhereInput | ConfirmacionLecturaWhereInput[]
+    OR?: ConfirmacionLecturaWhereInput[]
+    NOT?: ConfirmacionLecturaWhereInput | ConfirmacionLecturaWhereInput[]
+    archivoId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioNombre?: StringFilter<"ConfirmacionLectura"> | string
+    leidoEn?: DateTimeFilter<"ConfirmacionLectura"> | Date | string
+    archivo?: XOR<ArchivoScalarRelationFilter, ArchivoWhereInput>
+  }, "id" | "archivoId_usuarioId">
+
+  export type ConfirmacionLecturaOrderByWithAggregationInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    leidoEn?: SortOrder
+    _count?: ConfirmacionLecturaCountOrderByAggregateInput
+    _avg?: ConfirmacionLecturaAvgOrderByAggregateInput
+    _max?: ConfirmacionLecturaMaxOrderByAggregateInput
+    _min?: ConfirmacionLecturaMinOrderByAggregateInput
+    _sum?: ConfirmacionLecturaSumOrderByAggregateInput
+  }
+
+  export type ConfirmacionLecturaScalarWhereWithAggregatesInput = {
+    AND?: ConfirmacionLecturaScalarWhereWithAggregatesInput | ConfirmacionLecturaScalarWhereWithAggregatesInput[]
+    OR?: ConfirmacionLecturaScalarWhereWithAggregatesInput[]
+    NOT?: ConfirmacionLecturaScalarWhereWithAggregatesInput | ConfirmacionLecturaScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"ConfirmacionLectura"> | number
+    archivoId?: IntWithAggregatesFilter<"ConfirmacionLectura"> | number
+    usuarioId?: IntWithAggregatesFilter<"ConfirmacionLectura"> | number
+    usuarioNombre?: StringWithAggregatesFilter<"ConfirmacionLectura"> | string
+    leidoEn?: DateTimeWithAggregatesFilter<"ConfirmacionLectura"> | Date | string
   }
 
   export type AccesoIndicadorWhereInput = {
@@ -32869,6 +34202,7 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
+    confirmacionesLectura?: ConfirmacionLecturaCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoUncheckedCreateInput = {
@@ -32887,6 +34221,7 @@ export namespace Prisma {
     ultimaRevisionEn?: Date | string | null
     ultimaRevisionPorId?: number | null
     ultimaRevisionPorNombre?: string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoUpdateInput = {
@@ -32904,6 +34239,7 @@ export namespace Prisma {
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
+    confirmacionesLectura?: ConfirmacionLecturaUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoUncheckedUpdateInput = {
@@ -32922,6 +34258,7 @@ export namespace Prisma {
     ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoCreateManyInput = {
@@ -32973,6 +34310,58 @@ export namespace Prisma {
     ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ConfirmacionLecturaCreateInput = {
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+    archivo: ArchivoCreateNestedOneWithoutConfirmacionesLecturaInput
+  }
+
+  export type ConfirmacionLecturaUncheckedCreateInput = {
+    id?: number
+    archivoId: number
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+  }
+
+  export type ConfirmacionLecturaUpdateInput = {
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+    archivo?: ArchivoUpdateOneRequiredWithoutConfirmacionesLecturaNestedInput
+  }
+
+  export type ConfirmacionLecturaUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    archivoId?: IntFieldUpdateOperationsInput | number
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConfirmacionLecturaCreateManyInput = {
+    id?: number
+    archivoId: number
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+  }
+
+  export type ConfirmacionLecturaUpdateManyMutationInput = {
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConfirmacionLecturaUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    archivoId?: IntFieldUpdateOperationsInput | number
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AccesoIndicadorCreateInput = {
@@ -34720,6 +36109,16 @@ export namespace Prisma {
     isNot?: CarpetaWhereInput
   }
 
+  export type ConfirmacionLecturaListRelationFilter = {
+    every?: ConfirmacionLecturaWhereInput
+    some?: ConfirmacionLecturaWhereInput
+    none?: ConfirmacionLecturaWhereInput
+  }
+
+  export type ConfirmacionLecturaOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type ArchivoCountOrderByAggregateInput = {
     id?: SortOrder
     carpetaId?: SortOrder
@@ -34808,6 +36207,52 @@ export namespace Prisma {
     _count?: NestedIntNullableFilter<$PrismaModel>
     _min?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
     _max?: NestedEnumMotivoObsoletoNullableFilter<$PrismaModel>
+  }
+
+  export type ArchivoScalarRelationFilter = {
+    is?: ArchivoWhereInput
+    isNot?: ArchivoWhereInput
+  }
+
+  export type ConfirmacionLecturaArchivoIdUsuarioIdCompoundUniqueInput = {
+    archivoId: number
+    usuarioId: number
+  }
+
+  export type ConfirmacionLecturaCountOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    leidoEn?: SortOrder
+  }
+
+  export type ConfirmacionLecturaAvgOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+  }
+
+  export type ConfirmacionLecturaMaxOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    leidoEn?: SortOrder
+  }
+
+  export type ConfirmacionLecturaMinOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    leidoEn?: SortOrder
+  }
+
+  export type ConfirmacionLecturaSumOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    usuarioId?: SortOrder
   }
 
   export type EnumProcesoIndicadorFilter<$PrismaModel = never> = {
@@ -36597,6 +38042,20 @@ export namespace Prisma {
     connect?: UsuarioWhereUniqueInput
   }
 
+  export type ConfirmacionLecturaCreateNestedManyWithoutArchivoInput = {
+    create?: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput> | ConfirmacionLecturaCreateWithoutArchivoInput[] | ConfirmacionLecturaUncheckedCreateWithoutArchivoInput[]
+    connectOrCreate?: ConfirmacionLecturaCreateOrConnectWithoutArchivoInput | ConfirmacionLecturaCreateOrConnectWithoutArchivoInput[]
+    createMany?: ConfirmacionLecturaCreateManyArchivoInputEnvelope
+    connect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+  }
+
+  export type ConfirmacionLecturaUncheckedCreateNestedManyWithoutArchivoInput = {
+    create?: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput> | ConfirmacionLecturaCreateWithoutArchivoInput[] | ConfirmacionLecturaUncheckedCreateWithoutArchivoInput[]
+    connectOrCreate?: ConfirmacionLecturaCreateOrConnectWithoutArchivoInput | ConfirmacionLecturaCreateOrConnectWithoutArchivoInput[]
+    createMany?: ConfirmacionLecturaCreateManyArchivoInputEnvelope
+    connect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+  }
+
   export type EnumTipoArchivoDocumentoFieldUpdateOperationsInput = {
     set?: $Enums.TipoArchivoDocumento
   }
@@ -36619,6 +38078,48 @@ export namespace Prisma {
     upsert?: UsuarioUpsertWithoutArchivosSubidosInput
     connect?: UsuarioWhereUniqueInput
     update?: XOR<XOR<UsuarioUpdateToOneWithWhereWithoutArchivosSubidosInput, UsuarioUpdateWithoutArchivosSubidosInput>, UsuarioUncheckedUpdateWithoutArchivosSubidosInput>
+  }
+
+  export type ConfirmacionLecturaUpdateManyWithoutArchivoNestedInput = {
+    create?: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput> | ConfirmacionLecturaCreateWithoutArchivoInput[] | ConfirmacionLecturaUncheckedCreateWithoutArchivoInput[]
+    connectOrCreate?: ConfirmacionLecturaCreateOrConnectWithoutArchivoInput | ConfirmacionLecturaCreateOrConnectWithoutArchivoInput[]
+    upsert?: ConfirmacionLecturaUpsertWithWhereUniqueWithoutArchivoInput | ConfirmacionLecturaUpsertWithWhereUniqueWithoutArchivoInput[]
+    createMany?: ConfirmacionLecturaCreateManyArchivoInputEnvelope
+    set?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    disconnect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    delete?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    connect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    update?: ConfirmacionLecturaUpdateWithWhereUniqueWithoutArchivoInput | ConfirmacionLecturaUpdateWithWhereUniqueWithoutArchivoInput[]
+    updateMany?: ConfirmacionLecturaUpdateManyWithWhereWithoutArchivoInput | ConfirmacionLecturaUpdateManyWithWhereWithoutArchivoInput[]
+    deleteMany?: ConfirmacionLecturaScalarWhereInput | ConfirmacionLecturaScalarWhereInput[]
+  }
+
+  export type ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoNestedInput = {
+    create?: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput> | ConfirmacionLecturaCreateWithoutArchivoInput[] | ConfirmacionLecturaUncheckedCreateWithoutArchivoInput[]
+    connectOrCreate?: ConfirmacionLecturaCreateOrConnectWithoutArchivoInput | ConfirmacionLecturaCreateOrConnectWithoutArchivoInput[]
+    upsert?: ConfirmacionLecturaUpsertWithWhereUniqueWithoutArchivoInput | ConfirmacionLecturaUpsertWithWhereUniqueWithoutArchivoInput[]
+    createMany?: ConfirmacionLecturaCreateManyArchivoInputEnvelope
+    set?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    disconnect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    delete?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    connect?: ConfirmacionLecturaWhereUniqueInput | ConfirmacionLecturaWhereUniqueInput[]
+    update?: ConfirmacionLecturaUpdateWithWhereUniqueWithoutArchivoInput | ConfirmacionLecturaUpdateWithWhereUniqueWithoutArchivoInput[]
+    updateMany?: ConfirmacionLecturaUpdateManyWithWhereWithoutArchivoInput | ConfirmacionLecturaUpdateManyWithWhereWithoutArchivoInput[]
+    deleteMany?: ConfirmacionLecturaScalarWhereInput | ConfirmacionLecturaScalarWhereInput[]
+  }
+
+  export type ArchivoCreateNestedOneWithoutConfirmacionesLecturaInput = {
+    create?: XOR<ArchivoCreateWithoutConfirmacionesLecturaInput, ArchivoUncheckedCreateWithoutConfirmacionesLecturaInput>
+    connectOrCreate?: ArchivoCreateOrConnectWithoutConfirmacionesLecturaInput
+    connect?: ArchivoWhereUniqueInput
+  }
+
+  export type ArchivoUpdateOneRequiredWithoutConfirmacionesLecturaNestedInput = {
+    create?: XOR<ArchivoCreateWithoutConfirmacionesLecturaInput, ArchivoUncheckedCreateWithoutConfirmacionesLecturaInput>
+    connectOrCreate?: ArchivoCreateOrConnectWithoutConfirmacionesLecturaInput
+    upsert?: ArchivoUpsertWithoutConfirmacionesLecturaInput
+    connect?: ArchivoWhereUniqueInput
+    update?: XOR<XOR<ArchivoUpdateToOneWithWhereWithoutConfirmacionesLecturaInput, ArchivoUpdateWithoutConfirmacionesLecturaInput>, ArchivoUncheckedUpdateWithoutConfirmacionesLecturaInput>
   }
 
   export type UsuarioCreateNestedOneWithoutAccesosIndicadorInput = {
@@ -37286,6 +38787,7 @@ export namespace Prisma {
     ultimaRevisionPorId?: number | null
     ultimaRevisionPorNombre?: string | null
     carpeta: CarpetaCreateNestedOneWithoutArchivosInput
+    confirmacionesLectura?: ConfirmacionLecturaCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoUncheckedCreateWithoutSubidoPorInput = {
@@ -37303,6 +38805,7 @@ export namespace Prisma {
     ultimaRevisionEn?: Date | string | null
     ultimaRevisionPorId?: number | null
     ultimaRevisionPorNombre?: string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoCreateOrConnectWithoutSubidoPorInput = {
@@ -41098,6 +42601,7 @@ export namespace Prisma {
     ultimaRevisionPorId?: number | null
     ultimaRevisionPorNombre?: string | null
     subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
+    confirmacionesLectura?: ConfirmacionLecturaCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoUncheckedCreateWithoutCarpetaInput = {
@@ -41115,6 +42619,7 @@ export namespace Prisma {
     ultimaRevisionEn?: Date | string | null
     ultimaRevisionPorId?: number | null
     ultimaRevisionPorNombre?: string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedCreateNestedManyWithoutArchivoInput
   }
 
   export type ArchivoCreateOrConnectWithoutCarpetaInput = {
@@ -41297,6 +42802,29 @@ export namespace Prisma {
     create: XOR<UsuarioCreateWithoutArchivosSubidosInput, UsuarioUncheckedCreateWithoutArchivosSubidosInput>
   }
 
+  export type ConfirmacionLecturaCreateWithoutArchivoInput = {
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+  }
+
+  export type ConfirmacionLecturaUncheckedCreateWithoutArchivoInput = {
+    id?: number
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+  }
+
+  export type ConfirmacionLecturaCreateOrConnectWithoutArchivoInput = {
+    where: ConfirmacionLecturaWhereUniqueInput
+    create: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput>
+  }
+
+  export type ConfirmacionLecturaCreateManyArchivoInputEnvelope = {
+    data: ConfirmacionLecturaCreateManyArchivoInput | ConfirmacionLecturaCreateManyArchivoInput[]
+    skipDuplicates?: boolean
+  }
+
   export type CarpetaUpsertWithoutArchivosInput = {
     update: XOR<CarpetaUpdateWithoutArchivosInput, CarpetaUncheckedUpdateWithoutArchivosInput>
     create: XOR<CarpetaCreateWithoutArchivosInput, CarpetaUncheckedCreateWithoutArchivosInput>
@@ -41397,6 +42925,119 @@ export namespace Prisma {
     ausencias?: AusenciaUncheckedUpdateManyWithoutUsuarioNestedInput
     ausenciasRegistradas?: AusenciaUncheckedUpdateManyWithoutRegistradoPorNestedInput
     suscripcionesPush?: SuscripcionPushUncheckedUpdateManyWithoutUsuarioNestedInput
+  }
+
+  export type ConfirmacionLecturaUpsertWithWhereUniqueWithoutArchivoInput = {
+    where: ConfirmacionLecturaWhereUniqueInput
+    update: XOR<ConfirmacionLecturaUpdateWithoutArchivoInput, ConfirmacionLecturaUncheckedUpdateWithoutArchivoInput>
+    create: XOR<ConfirmacionLecturaCreateWithoutArchivoInput, ConfirmacionLecturaUncheckedCreateWithoutArchivoInput>
+  }
+
+  export type ConfirmacionLecturaUpdateWithWhereUniqueWithoutArchivoInput = {
+    where: ConfirmacionLecturaWhereUniqueInput
+    data: XOR<ConfirmacionLecturaUpdateWithoutArchivoInput, ConfirmacionLecturaUncheckedUpdateWithoutArchivoInput>
+  }
+
+  export type ConfirmacionLecturaUpdateManyWithWhereWithoutArchivoInput = {
+    where: ConfirmacionLecturaScalarWhereInput
+    data: XOR<ConfirmacionLecturaUpdateManyMutationInput, ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoInput>
+  }
+
+  export type ConfirmacionLecturaScalarWhereInput = {
+    AND?: ConfirmacionLecturaScalarWhereInput | ConfirmacionLecturaScalarWhereInput[]
+    OR?: ConfirmacionLecturaScalarWhereInput[]
+    NOT?: ConfirmacionLecturaScalarWhereInput | ConfirmacionLecturaScalarWhereInput[]
+    id?: IntFilter<"ConfirmacionLectura"> | number
+    archivoId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioId?: IntFilter<"ConfirmacionLectura"> | number
+    usuarioNombre?: StringFilter<"ConfirmacionLectura"> | string
+    leidoEn?: DateTimeFilter<"ConfirmacionLectura"> | Date | string
+  }
+
+  export type ArchivoCreateWithoutConfirmacionesLecturaInput = {
+    nombre: string
+    tipo: $Enums.TipoArchivoDocumento
+    storagePath: string
+    fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
+    carpeta: CarpetaCreateNestedOneWithoutArchivosInput
+    subidoPor: UsuarioCreateNestedOneWithoutArchivosSubidosInput
+  }
+
+  export type ArchivoUncheckedCreateWithoutConfirmacionesLecturaInput = {
+    id?: number
+    carpetaId: number
+    nombre: string
+    tipo: $Enums.TipoArchivoDocumento
+    storagePath: string
+    subidoPorId: number
+    fechaSubida?: Date | string
+    obsoletoEn?: Date | string | null
+    motivoObsoleto?: $Enums.MotivoObsoleto | null
+    detalleObsoleto?: string | null
+    obsoletoPorId?: number | null
+    obsoletoPorNombre?: string | null
+    ultimaRevisionEn?: Date | string | null
+    ultimaRevisionPorId?: number | null
+    ultimaRevisionPorNombre?: string | null
+  }
+
+  export type ArchivoCreateOrConnectWithoutConfirmacionesLecturaInput = {
+    where: ArchivoWhereUniqueInput
+    create: XOR<ArchivoCreateWithoutConfirmacionesLecturaInput, ArchivoUncheckedCreateWithoutConfirmacionesLecturaInput>
+  }
+
+  export type ArchivoUpsertWithoutConfirmacionesLecturaInput = {
+    update: XOR<ArchivoUpdateWithoutConfirmacionesLecturaInput, ArchivoUncheckedUpdateWithoutConfirmacionesLecturaInput>
+    create: XOR<ArchivoCreateWithoutConfirmacionesLecturaInput, ArchivoUncheckedCreateWithoutConfirmacionesLecturaInput>
+    where?: ArchivoWhereInput
+  }
+
+  export type ArchivoUpdateToOneWithWhereWithoutConfirmacionesLecturaInput = {
+    where?: ArchivoWhereInput
+    data: XOR<ArchivoUpdateWithoutConfirmacionesLecturaInput, ArchivoUncheckedUpdateWithoutConfirmacionesLecturaInput>
+  }
+
+  export type ArchivoUpdateWithoutConfirmacionesLecturaInput = {
+    nombre?: StringFieldUpdateOperationsInput | string
+    tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
+    storagePath?: StringFieldUpdateOperationsInput | string
+    fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
+    subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
+  }
+
+  export type ArchivoUncheckedUpdateWithoutConfirmacionesLecturaInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    carpetaId?: IntFieldUpdateOperationsInput | number
+    nombre?: StringFieldUpdateOperationsInput | string
+    tipo?: EnumTipoArchivoDocumentoFieldUpdateOperationsInput | $Enums.TipoArchivoDocumento
+    storagePath?: StringFieldUpdateOperationsInput | string
+    subidoPorId?: IntFieldUpdateOperationsInput | number
+    fechaSubida?: DateTimeFieldUpdateOperationsInput | Date | string
+    obsoletoEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    motivoObsoleto?: NullableEnumMotivoObsoletoFieldUpdateOperationsInput | $Enums.MotivoObsoleto | null
+    detalleObsoleto?: NullableStringFieldUpdateOperationsInput | string | null
+    obsoletoPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    obsoletoPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
+    ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type UsuarioCreateWithoutAccesosIndicadorInput = {
@@ -42043,6 +43684,7 @@ export namespace Prisma {
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     carpeta?: CarpetaUpdateOneRequiredWithoutArchivosNestedInput
+    confirmacionesLectura?: ConfirmacionLecturaUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoUncheckedUpdateWithoutSubidoPorInput = {
@@ -42060,6 +43702,7 @@ export namespace Prisma {
     ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoUncheckedUpdateManyWithoutSubidoPorInput = {
@@ -43253,6 +44896,7 @@ export namespace Prisma {
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
     subidoPor?: UsuarioUpdateOneRequiredWithoutArchivosSubidosNestedInput
+    confirmacionesLectura?: ConfirmacionLecturaUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoUncheckedUpdateWithoutCarpetaInput = {
@@ -43270,6 +44914,7 @@ export namespace Prisma {
     ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+    confirmacionesLectura?: ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoNestedInput
   }
 
   export type ArchivoUncheckedUpdateManyWithoutCarpetaInput = {
@@ -43287,6 +44932,33 @@ export namespace Prisma {
     ultimaRevisionEn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     ultimaRevisionPorId?: NullableIntFieldUpdateOperationsInput | number | null
     ultimaRevisionPorNombre?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type ConfirmacionLecturaCreateManyArchivoInput = {
+    id?: number
+    usuarioId: number
+    usuarioNombre: string
+    leidoEn?: Date | string
+  }
+
+  export type ConfirmacionLecturaUpdateWithoutArchivoInput = {
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConfirmacionLecturaUncheckedUpdateWithoutArchivoInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ConfirmacionLecturaUncheckedUpdateManyWithoutArchivoInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    usuarioId?: IntFieldUpdateOperationsInput | number
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    leidoEn?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

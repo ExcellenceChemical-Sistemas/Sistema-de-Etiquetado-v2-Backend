@@ -21,6 +21,7 @@ import { AusenciasController } from '../../ausencias/ausencias.controller';
 import { ArchivosController } from '../../carpetas/archivos.controller';
 import { CarpetasController } from '../../carpetas/carpetas.controller';
 import { AniosKpisController } from '../../carpetas/anios-kpis.controller';
+import { LecturaDocumentosController } from '../../carpetas/lectura-documentos.controller';
 import { ActividadDocumentosController } from '../../carpetas/actividad-documentos.controller';
 import { ListaMaestraController } from '../../carpetas/lista-maestra.controller';
 import { ClientesController } from '../../clientes/clientes.controller';
@@ -52,6 +53,7 @@ const CONTROLLERS: any[] = [
   ArchivosController,
   CarpetasController,
   AniosKpisController,
+  LecturaDocumentosController,
   ActividadDocumentosController,
   ListaMaestraController,
   ClientesController,
@@ -87,6 +89,7 @@ const SOLO_SESION = new Map<string, string>([
   ['GET /usuarios/me', 'el frontend necesita saber quién es y qué puede hacer'],
   ['PATCH /usuarios/me', 'cada quien edita su propio perfil'],
   ['POST /usuarios/me/avatar', 'cada quien sube su propia foto; el id sale del token, no de la ruta'],
+  ['GET /documentos/lecturas/pendientes', 'cada quien ve sus propios documentos ISO por leer; sale del usuario del token y de su acceso a ISO'],
   ['GET /carpetas/raiz', 'lista solo las carpetas a las que el usuario tiene acceso (se filtra en el servicio)'],
   ['GET /etiquetas/agente/estado', 'el controller exige ETIQUETAS.puedeVer o puedeCrear dentro del método (no usa PermisosGuard porque acepta cualquiera de las dos)'],
   ['GET /etiquetas/vista-previa/:id', 'VistaPreviaService.obtener solo la devuelve a quien la pidió (o admin); quien genera puede no tener ETIQUETAS.puedeVer'],

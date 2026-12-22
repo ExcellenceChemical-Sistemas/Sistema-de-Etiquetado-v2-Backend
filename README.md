@@ -23,6 +23,7 @@ documentación ISO y KPIs, pedidos, cotizaciones y alertas internas.
 - [Visión general](#visión-general)
 - [Arquitectura](#arquitectura)
 - [Módulos](#módulos)
+- [KPIs / Documentación ISO](#kpis--documentación-iso)
 - [Stack tecnológico](#stack-tecnológico)
 - [Seguridad](#seguridad)
 - [Puesta en marcha](#puesta-en-marcha)
@@ -42,10 +43,10 @@ reemplaza procesos que antes vivían en Excel, Google Drive y correos sueltos:
 | Área | Qué resuelve |
 |---|---|
 | **Etiquetado** | Fabricantes, productos (con ficha de seguridad, rombo NFPA y datos GHS), lotes con COA y una cola de impresión de etiquetas con código QR verificable. |
-| **KPIs / Documentación ISO** | Árbol de carpetas por año con permisos granulares, visores en el navegador, y paso a Obsoleto con motivo y trazabilidad. |
+| **KPIs / Documentación ISO** | Árbol de carpetas por año con permisos granulares, visores en el navegador, paso a Obsoleto con motivo, lista maestra, revisión anual, confirmación de lectura y registro de actividad de cada documento. |
 | **Pedidos** | Tiempo de entrega por etapa (recibido → preparación → salida → entrega) e indicador de cumplimiento. |
 | **Cotizaciones** | Seguimiento del proceso comercial, con auditoría contra la edición retroactiva de fechas. |
-| **Alertas** | Notificaciones internas y Web Push por pedidos y cotizaciones demorados, más un resumen diario. |
+| **Alertas** | Notificaciones internas y Web Push por pedidos y cotizaciones demorados, resumen diario y avisos semanales de documentos ISO por revisar o por leer. |
 
 ## Arquitectura
 
@@ -65,7 +66,7 @@ reemplaza procesos que antes vivían en Excel, Google Drive y correos sueltos:
 |---|---|
 | `fabricantes`, `productos`, `lotes`, `plantillas` | Catálogo de etiquetado, COA y fichas de seguridad (lectura automática del PDF, con OCR si es un escaneo). |
 | `etiquetas` | Cola de impresión, vista previa, estado del agente y página pública del QR. |
-| `carpetas` | KPIs/ISO: carpetas, archivos, accesos por carpeta, clonado anual y paso a Obsoleto. |
+| `carpetas` | KPIs/ISO: carpetas, archivos, accesos por carpeta, crear y eliminar años, paso a Obsoleto, registro de actividad, lista maestra, revisión anual y confirmación de lectura. |
 | `pedidos`, `clientes` | Lead time de pedidos (estado derivado de las fechas) y enlace público de seguimiento. |
 | `cotizaciones`, `ausencias` | Proceso comercial auditado y registro de ausencias para las alertas de integridad. |
 | `notificaciones` | Bandeja interna, Web Push, alertas programadas y resumen diario. |
@@ -87,6 +88,22 @@ El detalle de cada endpoint está en la [referencia técnica](docs/referencia-te
 | Conversión y OCR | LibreOffice (PowerPoint → PDF), `pdftoppm` + Tesseract |
 | Contenedor | Docker (`node:22-slim`) en Render |
 
+## KPIs / Documentación ISO
+
+Pensado para la gestión documental de ISO 9001 (cláusula 7.5) sin depender de Google Drive:
+
+- **Permisos por carpeta**: cinco permisos independientes por proceso y para ISO (ver, descargar, adjuntar, editar,
+  eliminar). Ver no implica descargar: el PDF se abre detrás de la sesión y nunca como enlace reenviable.
+- **Años**: "Crear año" arma el árbol completo y copia los documentos vigentes de ISO; un año creado por error se
+  elimina mientras nadie haya trabajado en él.
+- **Obsoleto**: un documento deja de estar vigente con un motivo; se mueve, no se borra.
+- **Lista maestra**: vigentes y obsoletos de cada año, exportable a Excel.
+- **Revisión anual**: cada vigente se revisa una vez al año, con aviso semanal de lo vencido o por vencer.
+- **Confirmación de lectura**: cada persona con acceso confirma que leyó cada vigente; aviso semanal de lo pendiente.
+- **Registro de actividad**: quién subió, abrió, descargó, eliminó, revisó o leyó cada documento, y cuándo.
+
+Las reglas y sus motivos están en [`contexto-fase3-kpis-iso.md`](contexto-fase3-kpis-iso.md).
+
 ## Seguridad
 
 - **Row Level Security activo en todas las tablas**: la clave pública de Supabase no da acceso a los datos.
@@ -95,7 +112,8 @@ El detalle de cada endpoint está en la [referencia técnica](docs/referencia-te
   - accesos por carpeta en KPIs/ISO, con reglas fijas para los PDF oficiales de ISO.
 - **Test de cobertura de permisos**: falla la CI si una ruta queda sin guard de sesión o sin restricción.
 - **Segundo factor (TOTP)**: se valida en el backend y puede exigirse a los administradores con `EXIGIR_MFA_ADMIN`.
-- **Auditoría** de cambios de permisos, desactivación de cuentas, enlaces de recuperación y fechas de cotizaciones.
+- **Auditoría** de cambios de permisos, desactivación de cuentas, enlaces de recuperación, fechas de cotizaciones
+  y actividad sobre los documentos de KPIs/ISO.
 - **Límite de peticiones** global por IP. La IP real llega desde el proxy, autenticado con `PROXY_TOKEN`.
 - **Agente de impresión** autenticado con un token compartido, comparado en tiempo constante.
 

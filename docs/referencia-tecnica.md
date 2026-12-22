@@ -76,7 +76,9 @@ Prefijo global de rutas: **`/api`**.
 ### KPIs / ISO
 
 - **Carpeta**: `nombre`, `carpetaPadreId` (autorreferencia, `onDelete: Cascade`), `modulo` (`KPIS` | `ISO`), `tipo` (`TipoCarpeta?`: `ANIO`, `PROCESO`, `PERIODO`, `RI`, `DS`, `OBSOLETO`) y `proceso` (`ProcesoIndicador?`, **denormalizado en cada nodo** del subárbol de un proceso).
-- **Archivo**: `carpetaId` (`onDelete: Cascade`), `nombre`, `tipo` (`PDF` | `WORD` | `EXCEL` | `POWERPOINT`), `storagePath`, `subidoPorId`, `fechaSubida`.
+- **Archivo**: `carpetaId` (`onDelete: Cascade`), `nombre`, `tipo` (`PDF` | `WORD` | `EXCEL` | `POWERPOINT`), `storagePath`, `subidoPorId`, `fechaSubida`. Si pasó a Obsoleto: `obsoletoEn`, `motivoObsoleto` (`NUEVA_VERSION`, `ELIMINADO`, `FUSIONADO`, `CAMBIO_CODIGO`, `OTRO`), `detalleObsoleto`, `obsoletoPorId`/`obsoletoPorNombre`. Revisión anual: `ultimaRevisionEn`, `ultimaRevisionPorId`/`ultimaRevisionPorNombre`.
+- **ConfirmacionLectura**: una por persona y documento (`archivoId` + `usuarioId` único, `usuarioNombre` copiado, `leidoEn`); se borra con el archivo.
+- **RegistroActividadDocumento**: registro de solo agregar de cada subir, abrir, descargar, eliminar, pasar a Obsoleto, revisar y confirmar lectura. Sin FK: nombre, ruta y usuario van copiados, así sobrevive a que se borre el archivo o la cuenta.
 - **AccesoIndicador**: por usuario + `proceso` (único compuesto), con 5 booleanos independientes: `puedeVer`, `puedeDescargar`, `puedeAdjuntar`, `puedeEditar`, `puedeEliminar`.
 - **AccesoISO**: uno por usuario (`usuarioId @unique`), los mismos 5 booleanos + `gestionaObsoleto`.
 
@@ -96,7 +98,7 @@ La autenticación vive **100% en Supabase Auth**; el backend solo mantiene un es
 |---|---|
 | `SupabaseAuthGuard` | Todas las rutas de usuario final |
 | `PermisosGuard` + `@RequierePermiso('RECURSO', 'accion')` | Módulos CRUD (`fabricantes`, `productos`, `lotes`, `plantillas`, `pedidos`, `clientes`, `cotizaciones`, generación de etiquetas). Un `PermisosGuard` sin `@RequierePermiso` deja pasar a todos: el test de cobertura lo detecta |
-| `AccesoCarpetaGuard` + `@RequiereAccesoCarpeta({ accion, esArchivo? })` | Módulo `carpetas`. Acciones: `ver`, `descargar`, `crear`, `editar`, `eliminar` |
+| `AccesoCarpetaGuard` + `@RequiereAccesoCarpeta({ accion, esArchivo? })` | Módulo `carpetas`. Acciones: `ver`, `abrir`, `descargar`, `crear`, `editar`, `eliminar`, `obsoleto` |
 | `EsAdminGuard` | Administración de usuarios y permisos CRUD (solo `esAdmin`) |
 | `EsAdminKpisGuard` | Gestión de accesos de KPIs/ISO (acepta `esAdmin` **o** `esAdminKpis`) |
 | `AgentTokenGuard` | Rutas del agente de impresión (header `x-agent-token`, comparación en tiempo constante). **No pasan por Supabase Auth.** |
@@ -118,7 +120,8 @@ Sobre eso hay **reglas duras en código, no en tablas** (detalle y motivos en la
 2. **Visibilidad por tipo en ISO**: `puedeVer` alcanza para los PDF; Word/Excel/PowerPoint exigen además `puedeEditar` (son borradores de trabajo). Se aplica también al **listar** el contenido de la carpeta, no solo al abrir el archivo.
 3. **`gestionaObsoleto`** acopla ver+editar en un único flag para la carpeta `Obsoleto` y devuelve acceso total sobre ella.
 4. **Ninguna acción de eliminar procede sin visibilidad**: se evalúa `puedeVerArchivo()` antes de la regla dura del PDF y del flag `puedeEliminar`.
-5. **Descarga**: `puedeDescargar` se valida en backend. Excepción — un PDF de ISO se sirve con solo `puedeVer`, porque `GET /archivos/:id/url` es la única fuente de la signed URL que alimenta el visor propio de ISO; exigir `puedeDescargar` ahí dejaría a esos usuarios sin poder **abrir** el documento.
+5. **Abrir y descargar son distintos**: `GET /archivos/:id/url` da una URL firmada, que funciona sin sesión, así que exige `puedeDescargar` sin excepciones. El visor de PDF recibe los bytes por `GET /archivos/:id/contenido` (acción `abrir`), detrás de la sesión: ahí un PDF de ISO se abre con solo `puedeVer`.
+6. **Pasar a Obsoleto** (acción `obsoleto`): solo documentos de la raíz `ISO-SGC-<año>`, por `esAdmin` o quien tiene `gestionaObsoleto` y ve el archivo. No pide `puedeEliminar` porque no se borra nada: el mismo `Archivo` se mueve a la carpeta Obsoleto de su año.
 
 > **Disciplina del módulo**: ningún permiso se declara solo en el frontend. Si la UI oculta un botón por un flag, el guard equivalente valida ese mismo flag antes de tocar la BD.
 
@@ -196,22 +199,37 @@ Las respuestas de este módulo se limitan a lo que cada endpoint toca, vía cons
 
 ### Pedidos y clientes
 
-`/api/pedidos` y `/api/clientes` siguen el patrón REST estándar (`POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`) y ambos se controlan con el recurso **`PEDIDOS`** (los clientes solo existen para alimentar el formulario de pedido, no justifican un recurso propio). `GET /api/pedidos?estado=` filtra por estado derivado (`RECIBIDO`, `EN_PREPARACION`, `PREPARADO`, `SALIO`, `ENTREGADO`).
+`/api/pedidos` y `/api/clientes` siguen el patrón REST estándar (`POST /`, `GET /`, `GET /:id`, `PATCH /:id`, `DELETE /:id`) y se controlan con sus propios recursos, **`PEDIDOS`** y **`CLIENTES`** (antes compartían `PEDIDOS`; se separaron porque en la práctica los manejan personas distintas). `GET /api/pedidos?estado=` filtra por estado derivado (`RECIBIDO`, `EN_PREPARACION`, `PREPARADO`, `SALIO`, `ENTREGADO`).
 
 ### Carpetas y archivos (KPIs/ISO)
 
-| Ruta | Acción requerida |
+| Ruta | Acceso requerido |
 |---|---|
-| `GET /api/carpetas/raiz` | — (el guard deja pasar; el filtrado por accesos lo hace el service) |
+| `GET /api/carpetas/raiz` | Sesión (el service filtra por accesos) |
 | `GET /api/carpetas/:id` | `ver` |
 | `GET /api/carpetas/:id/ruta` | `ver` — breadcrumb; devuelve `{ id, nombre, tipo }` por nivel |
-| `POST /api/carpetas/:id/archivos` | `crear` (`:id` es la carpeta) |
-| `GET /api/archivos/:id/url` | `descargar` (`:id` es el archivo) |
-| `DELETE /api/archivos/:id` | `eliminar` (`:id` es el archivo) |
+| `POST /api/carpetas/:id/archivos` | `crear` (`:id` es la carpeta). Solo en carpetas que guardan documentos: RI/DS en KPIs, raíz del año y Obsoleto en ISO |
+| `GET /api/archivos/:id/contenido` | `abrir` — bytes del PDF para el visor, detrás de la sesión |
+| `GET /api/archivos/:id/url` | `descargar` — URL firmada; con `?para=ver` (visor de Word/Excel) se registra como abierto |
+| `GET /api/archivos/:id/vista-pdf` | `descargar` — PowerPoint convertido a PDF con LibreOffice (la primera vez tarda) |
+| `POST /api/archivos/:id/obsoleto` | `obsoleto` — `{ motivo, detalle? }`; `OTRO` exige `detalle` |
+| `POST /api/archivos/:id/leido` | `ver` — confirma la lectura de un vigente de ISO; confirmar de nuevo deja la primera fecha |
+| `DELETE /api/archivos/:id` | `eliminar` |
+| `POST /api/carpetas/anios` | `EsAdminGuard` — `{ anio, anioOrigen? }`: crea el árbol del año y copia los vigentes de ISO (con su última revisión y sus lecturas) |
+| `DELETE /api/carpetas/anios/:anio` | `EsAdminGuard` — solo el año más nuevo, nunca el único, y **409** si alguien ya trabajó en él |
+| `GET /api/documentos/actividad` | `EsAdminKpisGuard` — registro de actividad, paginado en el servidor (filtros: desde/hasta en hora Perú, usuario, acción, texto) |
+| `GET /api/documentos/actividad/usuarios` | `EsAdminKpisGuard` — personas que aparecen en el registro, para el filtro |
+| `GET /api/documentos/lista-maestra?anio=` | `EsAdminKpisGuard` — vigentes (con revisión anual y estado de lectura) y obsoletos de un año |
+| `POST /api/documentos/lista-maestra/:archivoId/revisado` | `EsAdminKpisGuard` — `{ observacion? }`: marca la revisión anual con la fecha de hoy |
+| `GET /api/documentos/lecturas/pendientes` | Sesión — lo que le falta leer al usuario del token en el año más nuevo |
 
-`GET /archivos/:id/url` responde `{ url, esPdfIso }`. **`esPdfIso` no cumple función de autorización** (para cuando el frontend lo recibe, el guard ya bloqueó lo que no correspondía): le indica al frontend que ese archivo va por el visor propio de ISO en vez de descarga directa. Da `true` solo para archivos `PDF` dentro del módulo `ISO`.
+`GET /archivos/:id/url` responde `{ url, esPdfIso }`. **`esPdfIso` no autoriza nada** (el guard ya decidió): solo le indica al frontend que el archivo va por el visor propio. El tipo de archivo se infiere del `mimetype` en la subida; un tipo no soportado da `400`.
 
-El tipo de archivo se infiere del `mimetype` en la subida; un tipo no soportado da `400`.
+Toda acción sobre un documento que sale bien queda en `RegistroActividadDocumento` (`ActividadDocumentosService`, que nunca bloquea la acción). Una ruta nueva de archivos tiene que registrar también.
+
+**Tareas semanales del módulo** (lunes, hora Perú, sin repetir en 6 días):
+- `AvisoRevisionService` (8:10): una notificación `REVISION_DOCUMENTOS` + push a `esAdmin`/`esAdminKpis` con los documentos con revisión vencida o por vencer (30 días antes).
+- `AvisoLecturaService` (8:15): a cada persona con lecturas pendientes, una notificación `LECTURA_PENDIENTE` + push.
 
 ## Cotizaciones, ausencias y notificaciones
 
@@ -221,7 +239,7 @@ El tipo de archivo se infiere del `mimetype` en la subida; un tipo no soportado 
 
 `NotificacionesModule` (`GET /notificaciones`, contador de no leídas, marcar leída/s) expone una bandeja interna por usuario. Los crons de `AlertasPedidosService` y `AlertasCotizacionesService` (`@nestjs/schedule`) crean esas notificaciones para pedidos/cotizaciones que llevan demasiado tiempo sin avanzar, y `ResumenDiarioService` manda un resumen único cada mañana hábil si queda algo pendiente. `PushService` manda además Web Push nativo del navegador para esas mismas alertas (mejor esfuerzo: si falla o no hay claves VAPID configuradas, la notificación en campana igual se crea). El aviso al **cliente** por correo (pedido salió/entregado) sigue siendo un workflow externo de n8n, no vive acá.
 
-**"Cotización aprobada sin avisar a almacén"** no usa un SLA de reloj real: Joel aprueba cotizaciones durante todo el día pero avisa a almacén en un solo corte diario, a las 5pm hora Perú. `corte-aviso-almacen.ts` calcula las 5pm del día hábil más reciente que ya pasó (con aritmética UTC-5 explícita, no depende del huso del proceso) y solo alerta cotizaciones aprobadas antes de ese corte.
+**"Cotización aprobada sin avisar a almacén"** no usa un SLA de reloj real: Joel aprueba cotizaciones durante todo el día pero avisa a almacén en un solo corte diario, entre las 5 y las 5:30pm hora Perú. `corte-aviso-almacen.ts` calcula las 5:30pm del día hábil más reciente que ya pasó (con aritmética UTC-5 explícita, no depende del huso del proceso) y solo alerta cotizaciones aprobadas antes de ese corte.
 
 Ver `CLAUDE.md` para el detalle completo de cada uno de estos tres módulos.
 

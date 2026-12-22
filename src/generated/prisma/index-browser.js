@@ -385,6 +385,21 @@ exports.Prisma.RegistroAuditoriaScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.RegistroActividadDocumentoScalarFieldEnum = {
+  id: 'id',
+  accion: 'accion',
+  archivoId: 'archivoId',
+  archivoNombre: 'archivoNombre',
+  tipoArchivo: 'tipoArchivo',
+  modulo: 'modulo',
+  carpetaId: 'carpetaId',
+  carpetaRuta: 'carpetaRuta',
+  usuarioId: 'usuarioId',
+  usuarioNombre: 'usuarioNombre',
+  detalle: 'detalle',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -503,7 +518,8 @@ exports.Prisma.ModelName = {
   Archivo: 'Archivo',
   AccesoIndicador: 'AccesoIndicador',
   AccesoISO: 'AccesoISO',
-  RegistroAuditoria: 'RegistroAuditoria'
+  RegistroAuditoria: 'RegistroAuditoria',
+  RegistroActividadDocumento: 'RegistroActividadDocumento'
 };
 
 /**

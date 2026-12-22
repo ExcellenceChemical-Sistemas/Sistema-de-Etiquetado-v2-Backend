@@ -648,3 +648,28 @@ model RegistroAuditoria {
   @@index([createdAt])
   @@map("registro_auditoria")
 }
+
+/// Qué se hizo con cada documento de KPIs/ISO (subir, abrir, descargar, eliminar,
+/// pasar a Obsoleto), quién y cuándo. Evidencia para la ISO (control de la
+/// información documentada). Sin FK a propósito, como RegistroAuditoria: nombres
+/// y ruta van copiados para que la fila sobreviva a que se borre el documento,
+/// la carpeta o el usuario. Nunca se edita ni se borra desde el sistema.
+model RegistroActividadDocumento {
+  id            Int      @id @default(autoincrement())
+  accion        String // SUBIDO | ABIERTO | DESCARGADO | ELIMINADO | PASADO_A_OBSOLETO (ver actividad-documentos.service.ts)
+  archivoId     Int?
+  archivoNombre String
+  tipoArchivo   String?
+  modulo        String // KPIS | ISO
+  carpetaId     Int?
+  carpetaRuta   String // "2026 / ISO-SGC-2026 / Obsoleto", copiada al momento de la acción
+  usuarioId     Int?
+  usuarioNombre String
+  detalle       String?
+  createdAt     DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([archivoId])
+  @@index([usuarioId])
+  @@map("registro_actividad_documentos")
+}

@@ -113,6 +113,15 @@ export type AccesoISO = $Result.DefaultSelection<Prisma.$AccesoISOPayload>
  * 
  */
 export type RegistroAuditoria = $Result.DefaultSelection<Prisma.$RegistroAuditoriaPayload>
+/**
+ * Model RegistroActividadDocumento
+ * Qué se hizo con cada documento de KPIs/ISO (subir, abrir, descargar, eliminar,
+ * pasar a Obsoleto), quién y cuándo. Evidencia para la ISO (control de la
+ * información documentada). Sin FK a propósito, como RegistroAuditoria: nombres
+ * y ruta van copiados para que la fila sobreviva a que se borre el documento,
+ * la carpeta o el usuario. Nunca se edita ni se borra desde el sistema.
+ */
+export type RegistroActividadDocumento = $Result.DefaultSelection<Prisma.$RegistroActividadDocumentoPayload>
 
 /**
  * Enums
@@ -593,6 +602,16 @@ export class PrismaClient<
     * ```
     */
   get registroAuditoria(): Prisma.RegistroAuditoriaDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.registroActividadDocumento`: Exposes CRUD operations for the **RegistroActividadDocumento** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more RegistroActividadDocumentos
+    * const registroActividadDocumentos = await prisma.registroActividadDocumento.findMany()
+    * ```
+    */
+  get registroActividadDocumento(): Prisma.RegistroActividadDocumentoDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -1059,7 +1078,8 @@ export namespace Prisma {
     Archivo: 'Archivo',
     AccesoIndicador: 'AccesoIndicador',
     AccesoISO: 'AccesoISO',
-    RegistroAuditoria: 'RegistroAuditoria'
+    RegistroAuditoria: 'RegistroAuditoria',
+    RegistroActividadDocumento: 'RegistroActividadDocumento'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1075,7 +1095,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "usuario" | "permiso" | "fabricante" | "proveedor" | "producto" | "plantilla" | "lote" | "trabajoImpresion" | "cliente" | "pedido" | "notificacion" | "suscripcionPush" | "cotizacion" | "cotizacionHistorial" | "ausencia" | "carpeta" | "archivo" | "accesoIndicador" | "accesoISO" | "registroAuditoria"
+      modelProps: "usuario" | "permiso" | "fabricante" | "proveedor" | "producto" | "plantilla" | "lote" | "trabajoImpresion" | "cliente" | "pedido" | "notificacion" | "suscripcionPush" | "cotizacion" | "cotizacionHistorial" | "ausencia" | "carpeta" | "archivo" | "accesoIndicador" | "accesoISO" | "registroAuditoria" | "registroActividadDocumento"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -2559,6 +2579,80 @@ export namespace Prisma {
           }
         }
       }
+      RegistroActividadDocumento: {
+        payload: Prisma.$RegistroActividadDocumentoPayload<ExtArgs>
+        fields: Prisma.RegistroActividadDocumentoFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.RegistroActividadDocumentoFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.RegistroActividadDocumentoFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          findFirst: {
+            args: Prisma.RegistroActividadDocumentoFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.RegistroActividadDocumentoFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          findMany: {
+            args: Prisma.RegistroActividadDocumentoFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>[]
+          }
+          create: {
+            args: Prisma.RegistroActividadDocumentoCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          createMany: {
+            args: Prisma.RegistroActividadDocumentoCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.RegistroActividadDocumentoCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>[]
+          }
+          delete: {
+            args: Prisma.RegistroActividadDocumentoDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          update: {
+            args: Prisma.RegistroActividadDocumentoUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          deleteMany: {
+            args: Prisma.RegistroActividadDocumentoDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.RegistroActividadDocumentoUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.RegistroActividadDocumentoUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>[]
+          }
+          upsert: {
+            args: Prisma.RegistroActividadDocumentoUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$RegistroActividadDocumentoPayload>
+          }
+          aggregate: {
+            args: Prisma.RegistroActividadDocumentoAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateRegistroActividadDocumento>
+          }
+          groupBy: {
+            args: Prisma.RegistroActividadDocumentoGroupByArgs<ExtArgs>
+            result: $Utils.Optional<RegistroActividadDocumentoGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.RegistroActividadDocumentoCountArgs<ExtArgs>
+            result: $Utils.Optional<RegistroActividadDocumentoCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -2702,6 +2796,7 @@ export namespace Prisma {
     accesoIndicador?: AccesoIndicadorOmit
     accesoISO?: AccesoISOOmit
     registroAuditoria?: RegistroAuditoriaOmit
+    registroActividadDocumento?: RegistroActividadDocumentoOmit
   }
 
   /* Types for Logging */
@@ -27549,6 +27644,1143 @@ export namespace Prisma {
 
 
   /**
+   * Model RegistroActividadDocumento
+   */
+
+  export type AggregateRegistroActividadDocumento = {
+    _count: RegistroActividadDocumentoCountAggregateOutputType | null
+    _avg: RegistroActividadDocumentoAvgAggregateOutputType | null
+    _sum: RegistroActividadDocumentoSumAggregateOutputType | null
+    _min: RegistroActividadDocumentoMinAggregateOutputType | null
+    _max: RegistroActividadDocumentoMaxAggregateOutputType | null
+  }
+
+  export type RegistroActividadDocumentoAvgAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    carpetaId: number | null
+    usuarioId: number | null
+  }
+
+  export type RegistroActividadDocumentoSumAggregateOutputType = {
+    id: number | null
+    archivoId: number | null
+    carpetaId: number | null
+    usuarioId: number | null
+  }
+
+  export type RegistroActividadDocumentoMinAggregateOutputType = {
+    id: number | null
+    accion: string | null
+    archivoId: number | null
+    archivoNombre: string | null
+    tipoArchivo: string | null
+    modulo: string | null
+    carpetaId: number | null
+    carpetaRuta: string | null
+    usuarioId: number | null
+    usuarioNombre: string | null
+    detalle: string | null
+    createdAt: Date | null
+  }
+
+  export type RegistroActividadDocumentoMaxAggregateOutputType = {
+    id: number | null
+    accion: string | null
+    archivoId: number | null
+    archivoNombre: string | null
+    tipoArchivo: string | null
+    modulo: string | null
+    carpetaId: number | null
+    carpetaRuta: string | null
+    usuarioId: number | null
+    usuarioNombre: string | null
+    detalle: string | null
+    createdAt: Date | null
+  }
+
+  export type RegistroActividadDocumentoCountAggregateOutputType = {
+    id: number
+    accion: number
+    archivoId: number
+    archivoNombre: number
+    tipoArchivo: number
+    modulo: number
+    carpetaId: number
+    carpetaRuta: number
+    usuarioId: number
+    usuarioNombre: number
+    detalle: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type RegistroActividadDocumentoAvgAggregateInputType = {
+    id?: true
+    archivoId?: true
+    carpetaId?: true
+    usuarioId?: true
+  }
+
+  export type RegistroActividadDocumentoSumAggregateInputType = {
+    id?: true
+    archivoId?: true
+    carpetaId?: true
+    usuarioId?: true
+  }
+
+  export type RegistroActividadDocumentoMinAggregateInputType = {
+    id?: true
+    accion?: true
+    archivoId?: true
+    archivoNombre?: true
+    tipoArchivo?: true
+    modulo?: true
+    carpetaId?: true
+    carpetaRuta?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    detalle?: true
+    createdAt?: true
+  }
+
+  export type RegistroActividadDocumentoMaxAggregateInputType = {
+    id?: true
+    accion?: true
+    archivoId?: true
+    archivoNombre?: true
+    tipoArchivo?: true
+    modulo?: true
+    carpetaId?: true
+    carpetaRuta?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    detalle?: true
+    createdAt?: true
+  }
+
+  export type RegistroActividadDocumentoCountAggregateInputType = {
+    id?: true
+    accion?: true
+    archivoId?: true
+    archivoNombre?: true
+    tipoArchivo?: true
+    modulo?: true
+    carpetaId?: true
+    carpetaRuta?: true
+    usuarioId?: true
+    usuarioNombre?: true
+    detalle?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type RegistroActividadDocumentoAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RegistroActividadDocumento to aggregate.
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RegistroActividadDocumentos to fetch.
+     */
+    orderBy?: RegistroActividadDocumentoOrderByWithRelationInput | RegistroActividadDocumentoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: RegistroActividadDocumentoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RegistroActividadDocumentos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RegistroActividadDocumentos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned RegistroActividadDocumentos
+    **/
+    _count?: true | RegistroActividadDocumentoCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: RegistroActividadDocumentoAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: RegistroActividadDocumentoSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: RegistroActividadDocumentoMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: RegistroActividadDocumentoMaxAggregateInputType
+  }
+
+  export type GetRegistroActividadDocumentoAggregateType<T extends RegistroActividadDocumentoAggregateArgs> = {
+        [P in keyof T & keyof AggregateRegistroActividadDocumento]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateRegistroActividadDocumento[P]>
+      : GetScalarType<T[P], AggregateRegistroActividadDocumento[P]>
+  }
+
+
+
+
+  export type RegistroActividadDocumentoGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: RegistroActividadDocumentoWhereInput
+    orderBy?: RegistroActividadDocumentoOrderByWithAggregationInput | RegistroActividadDocumentoOrderByWithAggregationInput[]
+    by: RegistroActividadDocumentoScalarFieldEnum[] | RegistroActividadDocumentoScalarFieldEnum
+    having?: RegistroActividadDocumentoScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: RegistroActividadDocumentoCountAggregateInputType | true
+    _avg?: RegistroActividadDocumentoAvgAggregateInputType
+    _sum?: RegistroActividadDocumentoSumAggregateInputType
+    _min?: RegistroActividadDocumentoMinAggregateInputType
+    _max?: RegistroActividadDocumentoMaxAggregateInputType
+  }
+
+  export type RegistroActividadDocumentoGroupByOutputType = {
+    id: number
+    accion: string
+    archivoId: number | null
+    archivoNombre: string
+    tipoArchivo: string | null
+    modulo: string
+    carpetaId: number | null
+    carpetaRuta: string
+    usuarioId: number | null
+    usuarioNombre: string
+    detalle: string | null
+    createdAt: Date
+    _count: RegistroActividadDocumentoCountAggregateOutputType | null
+    _avg: RegistroActividadDocumentoAvgAggregateOutputType | null
+    _sum: RegistroActividadDocumentoSumAggregateOutputType | null
+    _min: RegistroActividadDocumentoMinAggregateOutputType | null
+    _max: RegistroActividadDocumentoMaxAggregateOutputType | null
+  }
+
+  type GetRegistroActividadDocumentoGroupByPayload<T extends RegistroActividadDocumentoGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<RegistroActividadDocumentoGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof RegistroActividadDocumentoGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], RegistroActividadDocumentoGroupByOutputType[P]>
+            : GetScalarType<T[P], RegistroActividadDocumentoGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type RegistroActividadDocumentoSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accion?: boolean
+    archivoId?: boolean
+    archivoNombre?: boolean
+    tipoArchivo?: boolean
+    modulo?: boolean
+    carpetaId?: boolean
+    carpetaRuta?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    detalle?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["registroActividadDocumento"]>
+
+  export type RegistroActividadDocumentoSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accion?: boolean
+    archivoId?: boolean
+    archivoNombre?: boolean
+    tipoArchivo?: boolean
+    modulo?: boolean
+    carpetaId?: boolean
+    carpetaRuta?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    detalle?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["registroActividadDocumento"]>
+
+  export type RegistroActividadDocumentoSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    accion?: boolean
+    archivoId?: boolean
+    archivoNombre?: boolean
+    tipoArchivo?: boolean
+    modulo?: boolean
+    carpetaId?: boolean
+    carpetaRuta?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    detalle?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["registroActividadDocumento"]>
+
+  export type RegistroActividadDocumentoSelectScalar = {
+    id?: boolean
+    accion?: boolean
+    archivoId?: boolean
+    archivoNombre?: boolean
+    tipoArchivo?: boolean
+    modulo?: boolean
+    carpetaId?: boolean
+    carpetaRuta?: boolean
+    usuarioId?: boolean
+    usuarioNombre?: boolean
+    detalle?: boolean
+    createdAt?: boolean
+  }
+
+  export type RegistroActividadDocumentoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "accion" | "archivoId" | "archivoNombre" | "tipoArchivo" | "modulo" | "carpetaId" | "carpetaRuta" | "usuarioId" | "usuarioNombre" | "detalle" | "createdAt", ExtArgs["result"]["registroActividadDocumento"]>
+
+  export type $RegistroActividadDocumentoPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "RegistroActividadDocumento"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: number
+      accion: string
+      archivoId: number | null
+      archivoNombre: string
+      tipoArchivo: string | null
+      modulo: string
+      carpetaId: number | null
+      carpetaRuta: string
+      usuarioId: number | null
+      usuarioNombre: string
+      detalle: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["registroActividadDocumento"]>
+    composites: {}
+  }
+
+  type RegistroActividadDocumentoGetPayload<S extends boolean | null | undefined | RegistroActividadDocumentoDefaultArgs> = $Result.GetResult<Prisma.$RegistroActividadDocumentoPayload, S>
+
+  type RegistroActividadDocumentoCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<RegistroActividadDocumentoFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: RegistroActividadDocumentoCountAggregateInputType | true
+    }
+
+  export interface RegistroActividadDocumentoDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['RegistroActividadDocumento'], meta: { name: 'RegistroActividadDocumento' } }
+    /**
+     * Find zero or one RegistroActividadDocumento that matches the filter.
+     * @param {RegistroActividadDocumentoFindUniqueArgs} args - Arguments to find a RegistroActividadDocumento
+     * @example
+     * // Get one RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends RegistroActividadDocumentoFindUniqueArgs>(args: SelectSubset<T, RegistroActividadDocumentoFindUniqueArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one RegistroActividadDocumento that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {RegistroActividadDocumentoFindUniqueOrThrowArgs} args - Arguments to find a RegistroActividadDocumento
+     * @example
+     * // Get one RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends RegistroActividadDocumentoFindUniqueOrThrowArgs>(args: SelectSubset<T, RegistroActividadDocumentoFindUniqueOrThrowArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RegistroActividadDocumento that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoFindFirstArgs} args - Arguments to find a RegistroActividadDocumento
+     * @example
+     * // Get one RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends RegistroActividadDocumentoFindFirstArgs>(args?: SelectSubset<T, RegistroActividadDocumentoFindFirstArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first RegistroActividadDocumento that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoFindFirstOrThrowArgs} args - Arguments to find a RegistroActividadDocumento
+     * @example
+     * // Get one RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends RegistroActividadDocumentoFindFirstOrThrowArgs>(args?: SelectSubset<T, RegistroActividadDocumentoFindFirstOrThrowArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more RegistroActividadDocumentos that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all RegistroActividadDocumentos
+     * const registroActividadDocumentos = await prisma.registroActividadDocumento.findMany()
+     * 
+     * // Get first 10 RegistroActividadDocumentos
+     * const registroActividadDocumentos = await prisma.registroActividadDocumento.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const registroActividadDocumentoWithIdOnly = await prisma.registroActividadDocumento.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends RegistroActividadDocumentoFindManyArgs>(args?: SelectSubset<T, RegistroActividadDocumentoFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a RegistroActividadDocumento.
+     * @param {RegistroActividadDocumentoCreateArgs} args - Arguments to create a RegistroActividadDocumento.
+     * @example
+     * // Create one RegistroActividadDocumento
+     * const RegistroActividadDocumento = await prisma.registroActividadDocumento.create({
+     *   data: {
+     *     // ... data to create a RegistroActividadDocumento
+     *   }
+     * })
+     * 
+     */
+    create<T extends RegistroActividadDocumentoCreateArgs>(args: SelectSubset<T, RegistroActividadDocumentoCreateArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many RegistroActividadDocumentos.
+     * @param {RegistroActividadDocumentoCreateManyArgs} args - Arguments to create many RegistroActividadDocumentos.
+     * @example
+     * // Create many RegistroActividadDocumentos
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends RegistroActividadDocumentoCreateManyArgs>(args?: SelectSubset<T, RegistroActividadDocumentoCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many RegistroActividadDocumentos and returns the data saved in the database.
+     * @param {RegistroActividadDocumentoCreateManyAndReturnArgs} args - Arguments to create many RegistroActividadDocumentos.
+     * @example
+     * // Create many RegistroActividadDocumentos
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many RegistroActividadDocumentos and only return the `id`
+     * const registroActividadDocumentoWithIdOnly = await prisma.registroActividadDocumento.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends RegistroActividadDocumentoCreateManyAndReturnArgs>(args?: SelectSubset<T, RegistroActividadDocumentoCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a RegistroActividadDocumento.
+     * @param {RegistroActividadDocumentoDeleteArgs} args - Arguments to delete one RegistroActividadDocumento.
+     * @example
+     * // Delete one RegistroActividadDocumento
+     * const RegistroActividadDocumento = await prisma.registroActividadDocumento.delete({
+     *   where: {
+     *     // ... filter to delete one RegistroActividadDocumento
+     *   }
+     * })
+     * 
+     */
+    delete<T extends RegistroActividadDocumentoDeleteArgs>(args: SelectSubset<T, RegistroActividadDocumentoDeleteArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one RegistroActividadDocumento.
+     * @param {RegistroActividadDocumentoUpdateArgs} args - Arguments to update one RegistroActividadDocumento.
+     * @example
+     * // Update one RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends RegistroActividadDocumentoUpdateArgs>(args: SelectSubset<T, RegistroActividadDocumentoUpdateArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more RegistroActividadDocumentos.
+     * @param {RegistroActividadDocumentoDeleteManyArgs} args - Arguments to filter RegistroActividadDocumentos to delete.
+     * @example
+     * // Delete a few RegistroActividadDocumentos
+     * const { count } = await prisma.registroActividadDocumento.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends RegistroActividadDocumentoDeleteManyArgs>(args?: SelectSubset<T, RegistroActividadDocumentoDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RegistroActividadDocumentos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many RegistroActividadDocumentos
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends RegistroActividadDocumentoUpdateManyArgs>(args: SelectSubset<T, RegistroActividadDocumentoUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more RegistroActividadDocumentos and returns the data updated in the database.
+     * @param {RegistroActividadDocumentoUpdateManyAndReturnArgs} args - Arguments to update many RegistroActividadDocumentos.
+     * @example
+     * // Update many RegistroActividadDocumentos
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more RegistroActividadDocumentos and only return the `id`
+     * const registroActividadDocumentoWithIdOnly = await prisma.registroActividadDocumento.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends RegistroActividadDocumentoUpdateManyAndReturnArgs>(args: SelectSubset<T, RegistroActividadDocumentoUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one RegistroActividadDocumento.
+     * @param {RegistroActividadDocumentoUpsertArgs} args - Arguments to update or create a RegistroActividadDocumento.
+     * @example
+     * // Update or create a RegistroActividadDocumento
+     * const registroActividadDocumento = await prisma.registroActividadDocumento.upsert({
+     *   create: {
+     *     // ... data to create a RegistroActividadDocumento
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the RegistroActividadDocumento we want to update
+     *   }
+     * })
+     */
+    upsert<T extends RegistroActividadDocumentoUpsertArgs>(args: SelectSubset<T, RegistroActividadDocumentoUpsertArgs<ExtArgs>>): Prisma__RegistroActividadDocumentoClient<$Result.GetResult<Prisma.$RegistroActividadDocumentoPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of RegistroActividadDocumentos.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoCountArgs} args - Arguments to filter RegistroActividadDocumentos to count.
+     * @example
+     * // Count the number of RegistroActividadDocumentos
+     * const count = await prisma.registroActividadDocumento.count({
+     *   where: {
+     *     // ... the filter for the RegistroActividadDocumentos we want to count
+     *   }
+     * })
+    **/
+    count<T extends RegistroActividadDocumentoCountArgs>(
+      args?: Subset<T, RegistroActividadDocumentoCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], RegistroActividadDocumentoCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a RegistroActividadDocumento.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends RegistroActividadDocumentoAggregateArgs>(args: Subset<T, RegistroActividadDocumentoAggregateArgs>): Prisma.PrismaPromise<GetRegistroActividadDocumentoAggregateType<T>>
+
+    /**
+     * Group by RegistroActividadDocumento.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {RegistroActividadDocumentoGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends RegistroActividadDocumentoGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: RegistroActividadDocumentoGroupByArgs['orderBy'] }
+        : { orderBy?: RegistroActividadDocumentoGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, RegistroActividadDocumentoGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetRegistroActividadDocumentoGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the RegistroActividadDocumento model
+   */
+  readonly fields: RegistroActividadDocumentoFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for RegistroActividadDocumento.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__RegistroActividadDocumentoClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the RegistroActividadDocumento model
+   */
+  interface RegistroActividadDocumentoFieldRefs {
+    readonly id: FieldRef<"RegistroActividadDocumento", 'Int'>
+    readonly accion: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly archivoId: FieldRef<"RegistroActividadDocumento", 'Int'>
+    readonly archivoNombre: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly tipoArchivo: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly modulo: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly carpetaId: FieldRef<"RegistroActividadDocumento", 'Int'>
+    readonly carpetaRuta: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly usuarioId: FieldRef<"RegistroActividadDocumento", 'Int'>
+    readonly usuarioNombre: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly detalle: FieldRef<"RegistroActividadDocumento", 'String'>
+    readonly createdAt: FieldRef<"RegistroActividadDocumento", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * RegistroActividadDocumento findUnique
+   */
+  export type RegistroActividadDocumentoFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter, which RegistroActividadDocumento to fetch.
+     */
+    where: RegistroActividadDocumentoWhereUniqueInput
+  }
+
+  /**
+   * RegistroActividadDocumento findUniqueOrThrow
+   */
+  export type RegistroActividadDocumentoFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter, which RegistroActividadDocumento to fetch.
+     */
+    where: RegistroActividadDocumentoWhereUniqueInput
+  }
+
+  /**
+   * RegistroActividadDocumento findFirst
+   */
+  export type RegistroActividadDocumentoFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter, which RegistroActividadDocumento to fetch.
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RegistroActividadDocumentos to fetch.
+     */
+    orderBy?: RegistroActividadDocumentoOrderByWithRelationInput | RegistroActividadDocumentoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RegistroActividadDocumentos.
+     */
+    cursor?: RegistroActividadDocumentoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RegistroActividadDocumentos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RegistroActividadDocumentos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RegistroActividadDocumentos.
+     */
+    distinct?: RegistroActividadDocumentoScalarFieldEnum | RegistroActividadDocumentoScalarFieldEnum[]
+  }
+
+  /**
+   * RegistroActividadDocumento findFirstOrThrow
+   */
+  export type RegistroActividadDocumentoFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter, which RegistroActividadDocumento to fetch.
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RegistroActividadDocumentos to fetch.
+     */
+    orderBy?: RegistroActividadDocumentoOrderByWithRelationInput | RegistroActividadDocumentoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for RegistroActividadDocumentos.
+     */
+    cursor?: RegistroActividadDocumentoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RegistroActividadDocumentos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RegistroActividadDocumentos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RegistroActividadDocumentos.
+     */
+    distinct?: RegistroActividadDocumentoScalarFieldEnum | RegistroActividadDocumentoScalarFieldEnum[]
+  }
+
+  /**
+   * RegistroActividadDocumento findMany
+   */
+  export type RegistroActividadDocumentoFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter, which RegistroActividadDocumentos to fetch.
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of RegistroActividadDocumentos to fetch.
+     */
+    orderBy?: RegistroActividadDocumentoOrderByWithRelationInput | RegistroActividadDocumentoOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing RegistroActividadDocumentos.
+     */
+    cursor?: RegistroActividadDocumentoWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` RegistroActividadDocumentos from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` RegistroActividadDocumentos.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of RegistroActividadDocumentos.
+     */
+    distinct?: RegistroActividadDocumentoScalarFieldEnum | RegistroActividadDocumentoScalarFieldEnum[]
+  }
+
+  /**
+   * RegistroActividadDocumento create
+   */
+  export type RegistroActividadDocumentoCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * The data needed to create a RegistroActividadDocumento.
+     */
+    data: XOR<RegistroActividadDocumentoCreateInput, RegistroActividadDocumentoUncheckedCreateInput>
+  }
+
+  /**
+   * RegistroActividadDocumento createMany
+   */
+  export type RegistroActividadDocumentoCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many RegistroActividadDocumentos.
+     */
+    data: RegistroActividadDocumentoCreateManyInput | RegistroActividadDocumentoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RegistroActividadDocumento createManyAndReturn
+   */
+  export type RegistroActividadDocumentoCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * The data used to create many RegistroActividadDocumentos.
+     */
+    data: RegistroActividadDocumentoCreateManyInput | RegistroActividadDocumentoCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * RegistroActividadDocumento update
+   */
+  export type RegistroActividadDocumentoUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * The data needed to update a RegistroActividadDocumento.
+     */
+    data: XOR<RegistroActividadDocumentoUpdateInput, RegistroActividadDocumentoUncheckedUpdateInput>
+    /**
+     * Choose, which RegistroActividadDocumento to update.
+     */
+    where: RegistroActividadDocumentoWhereUniqueInput
+  }
+
+  /**
+   * RegistroActividadDocumento updateMany
+   */
+  export type RegistroActividadDocumentoUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update RegistroActividadDocumentos.
+     */
+    data: XOR<RegistroActividadDocumentoUpdateManyMutationInput, RegistroActividadDocumentoUncheckedUpdateManyInput>
+    /**
+     * Filter which RegistroActividadDocumentos to update
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * Limit how many RegistroActividadDocumentos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RegistroActividadDocumento updateManyAndReturn
+   */
+  export type RegistroActividadDocumentoUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * The data used to update RegistroActividadDocumentos.
+     */
+    data: XOR<RegistroActividadDocumentoUpdateManyMutationInput, RegistroActividadDocumentoUncheckedUpdateManyInput>
+    /**
+     * Filter which RegistroActividadDocumentos to update
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * Limit how many RegistroActividadDocumentos to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * RegistroActividadDocumento upsert
+   */
+  export type RegistroActividadDocumentoUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * The filter to search for the RegistroActividadDocumento to update in case it exists.
+     */
+    where: RegistroActividadDocumentoWhereUniqueInput
+    /**
+     * In case the RegistroActividadDocumento found by the `where` argument doesn't exist, create a new RegistroActividadDocumento with this data.
+     */
+    create: XOR<RegistroActividadDocumentoCreateInput, RegistroActividadDocumentoUncheckedCreateInput>
+    /**
+     * In case the RegistroActividadDocumento was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<RegistroActividadDocumentoUpdateInput, RegistroActividadDocumentoUncheckedUpdateInput>
+  }
+
+  /**
+   * RegistroActividadDocumento delete
+   */
+  export type RegistroActividadDocumentoDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+    /**
+     * Filter which RegistroActividadDocumento to delete.
+     */
+    where: RegistroActividadDocumentoWhereUniqueInput
+  }
+
+  /**
+   * RegistroActividadDocumento deleteMany
+   */
+  export type RegistroActividadDocumentoDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which RegistroActividadDocumentos to delete
+     */
+    where?: RegistroActividadDocumentoWhereInput
+    /**
+     * Limit how many RegistroActividadDocumentos to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * RegistroActividadDocumento without action
+   */
+  export type RegistroActividadDocumentoDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the RegistroActividadDocumento
+     */
+    select?: RegistroActividadDocumentoSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the RegistroActividadDocumento
+     */
+    omit?: RegistroActividadDocumentoOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -27885,6 +29117,24 @@ export namespace Prisma {
   };
 
   export type RegistroAuditoriaScalarFieldEnum = (typeof RegistroAuditoriaScalarFieldEnum)[keyof typeof RegistroAuditoriaScalarFieldEnum]
+
+
+  export const RegistroActividadDocumentoScalarFieldEnum: {
+    id: 'id',
+    accion: 'accion',
+    archivoId: 'archivoId',
+    archivoNombre: 'archivoNombre',
+    tipoArchivo: 'tipoArchivo',
+    modulo: 'modulo',
+    carpetaId: 'carpetaId',
+    carpetaRuta: 'carpetaRuta',
+    usuarioId: 'usuarioId',
+    usuarioNombre: 'usuarioNombre',
+    detalle: 'detalle',
+    createdAt: 'createdAt'
+  };
+
+  export type RegistroActividadDocumentoScalarFieldEnum = (typeof RegistroActividadDocumentoScalarFieldEnum)[keyof typeof RegistroActividadDocumentoScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -29892,6 +31142,95 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"RegistroAuditoria"> | Date | string
   }
 
+  export type RegistroActividadDocumentoWhereInput = {
+    AND?: RegistroActividadDocumentoWhereInput | RegistroActividadDocumentoWhereInput[]
+    OR?: RegistroActividadDocumentoWhereInput[]
+    NOT?: RegistroActividadDocumentoWhereInput | RegistroActividadDocumentoWhereInput[]
+    id?: IntFilter<"RegistroActividadDocumento"> | number
+    accion?: StringFilter<"RegistroActividadDocumento"> | string
+    archivoId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    archivoNombre?: StringFilter<"RegistroActividadDocumento"> | string
+    tipoArchivo?: StringNullableFilter<"RegistroActividadDocumento"> | string | null
+    modulo?: StringFilter<"RegistroActividadDocumento"> | string
+    carpetaId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    carpetaRuta?: StringFilter<"RegistroActividadDocumento"> | string
+    usuarioId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    usuarioNombre?: StringFilter<"RegistroActividadDocumento"> | string
+    detalle?: StringNullableFilter<"RegistroActividadDocumento"> | string | null
+    createdAt?: DateTimeFilter<"RegistroActividadDocumento"> | Date | string
+  }
+
+  export type RegistroActividadDocumentoOrderByWithRelationInput = {
+    id?: SortOrder
+    accion?: SortOrder
+    archivoId?: SortOrderInput | SortOrder
+    archivoNombre?: SortOrder
+    tipoArchivo?: SortOrderInput | SortOrder
+    modulo?: SortOrder
+    carpetaId?: SortOrderInput | SortOrder
+    carpetaRuta?: SortOrder
+    usuarioId?: SortOrderInput | SortOrder
+    usuarioNombre?: SortOrder
+    detalle?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoWhereUniqueInput = Prisma.AtLeast<{
+    id?: number
+    AND?: RegistroActividadDocumentoWhereInput | RegistroActividadDocumentoWhereInput[]
+    OR?: RegistroActividadDocumentoWhereInput[]
+    NOT?: RegistroActividadDocumentoWhereInput | RegistroActividadDocumentoWhereInput[]
+    accion?: StringFilter<"RegistroActividadDocumento"> | string
+    archivoId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    archivoNombre?: StringFilter<"RegistroActividadDocumento"> | string
+    tipoArchivo?: StringNullableFilter<"RegistroActividadDocumento"> | string | null
+    modulo?: StringFilter<"RegistroActividadDocumento"> | string
+    carpetaId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    carpetaRuta?: StringFilter<"RegistroActividadDocumento"> | string
+    usuarioId?: IntNullableFilter<"RegistroActividadDocumento"> | number | null
+    usuarioNombre?: StringFilter<"RegistroActividadDocumento"> | string
+    detalle?: StringNullableFilter<"RegistroActividadDocumento"> | string | null
+    createdAt?: DateTimeFilter<"RegistroActividadDocumento"> | Date | string
+  }, "id">
+
+  export type RegistroActividadDocumentoOrderByWithAggregationInput = {
+    id?: SortOrder
+    accion?: SortOrder
+    archivoId?: SortOrderInput | SortOrder
+    archivoNombre?: SortOrder
+    tipoArchivo?: SortOrderInput | SortOrder
+    modulo?: SortOrder
+    carpetaId?: SortOrderInput | SortOrder
+    carpetaRuta?: SortOrder
+    usuarioId?: SortOrderInput | SortOrder
+    usuarioNombre?: SortOrder
+    detalle?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: RegistroActividadDocumentoCountOrderByAggregateInput
+    _avg?: RegistroActividadDocumentoAvgOrderByAggregateInput
+    _max?: RegistroActividadDocumentoMaxOrderByAggregateInput
+    _min?: RegistroActividadDocumentoMinOrderByAggregateInput
+    _sum?: RegistroActividadDocumentoSumOrderByAggregateInput
+  }
+
+  export type RegistroActividadDocumentoScalarWhereWithAggregatesInput = {
+    AND?: RegistroActividadDocumentoScalarWhereWithAggregatesInput | RegistroActividadDocumentoScalarWhereWithAggregatesInput[]
+    OR?: RegistroActividadDocumentoScalarWhereWithAggregatesInput[]
+    NOT?: RegistroActividadDocumentoScalarWhereWithAggregatesInput | RegistroActividadDocumentoScalarWhereWithAggregatesInput[]
+    id?: IntWithAggregatesFilter<"RegistroActividadDocumento"> | number
+    accion?: StringWithAggregatesFilter<"RegistroActividadDocumento"> | string
+    archivoId?: IntNullableWithAggregatesFilter<"RegistroActividadDocumento"> | number | null
+    archivoNombre?: StringWithAggregatesFilter<"RegistroActividadDocumento"> | string
+    tipoArchivo?: StringNullableWithAggregatesFilter<"RegistroActividadDocumento"> | string | null
+    modulo?: StringWithAggregatesFilter<"RegistroActividadDocumento"> | string
+    carpetaId?: IntNullableWithAggregatesFilter<"RegistroActividadDocumento"> | number | null
+    carpetaRuta?: StringWithAggregatesFilter<"RegistroActividadDocumento"> | string
+    usuarioId?: IntNullableWithAggregatesFilter<"RegistroActividadDocumento"> | number | null
+    usuarioNombre?: StringWithAggregatesFilter<"RegistroActividadDocumento"> | string
+    detalle?: StringNullableWithAggregatesFilter<"RegistroActividadDocumento"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"RegistroActividadDocumento"> | Date | string
+  }
+
   export type UsuarioCreateInput = {
     supabaseUserId: string
     nombre: string
@@ -31768,6 +33107,108 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type RegistroActividadDocumentoCreateInput = {
+    accion: string
+    archivoId?: number | null
+    archivoNombre: string
+    tipoArchivo?: string | null
+    modulo: string
+    carpetaId?: number | null
+    carpetaRuta: string
+    usuarioId?: number | null
+    usuarioNombre: string
+    detalle?: string | null
+    createdAt?: Date | string
+  }
+
+  export type RegistroActividadDocumentoUncheckedCreateInput = {
+    id?: number
+    accion: string
+    archivoId?: number | null
+    archivoNombre: string
+    tipoArchivo?: string | null
+    modulo: string
+    carpetaId?: number | null
+    carpetaRuta: string
+    usuarioId?: number | null
+    usuarioNombre: string
+    detalle?: string | null
+    createdAt?: Date | string
+  }
+
+  export type RegistroActividadDocumentoUpdateInput = {
+    accion?: StringFieldUpdateOperationsInput | string
+    archivoId?: NullableIntFieldUpdateOperationsInput | number | null
+    archivoNombre?: StringFieldUpdateOperationsInput | string
+    tipoArchivo?: NullableStringFieldUpdateOperationsInput | string | null
+    modulo?: StringFieldUpdateOperationsInput | string
+    carpetaId?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetaRuta?: StringFieldUpdateOperationsInput | string
+    usuarioId?: NullableIntFieldUpdateOperationsInput | number | null
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RegistroActividadDocumentoUncheckedUpdateInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accion?: StringFieldUpdateOperationsInput | string
+    archivoId?: NullableIntFieldUpdateOperationsInput | number | null
+    archivoNombre?: StringFieldUpdateOperationsInput | string
+    tipoArchivo?: NullableStringFieldUpdateOperationsInput | string | null
+    modulo?: StringFieldUpdateOperationsInput | string
+    carpetaId?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetaRuta?: StringFieldUpdateOperationsInput | string
+    usuarioId?: NullableIntFieldUpdateOperationsInput | number | null
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RegistroActividadDocumentoCreateManyInput = {
+    id?: number
+    accion: string
+    archivoId?: number | null
+    archivoNombre: string
+    tipoArchivo?: string | null
+    modulo: string
+    carpetaId?: number | null
+    carpetaRuta: string
+    usuarioId?: number | null
+    usuarioNombre: string
+    detalle?: string | null
+    createdAt?: Date | string
+  }
+
+  export type RegistroActividadDocumentoUpdateManyMutationInput = {
+    accion?: StringFieldUpdateOperationsInput | string
+    archivoId?: NullableIntFieldUpdateOperationsInput | number | null
+    archivoNombre?: StringFieldUpdateOperationsInput | string
+    tipoArchivo?: NullableStringFieldUpdateOperationsInput | string | null
+    modulo?: StringFieldUpdateOperationsInput | string
+    carpetaId?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetaRuta?: StringFieldUpdateOperationsInput | string
+    usuarioId?: NullableIntFieldUpdateOperationsInput | number | null
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type RegistroActividadDocumentoUncheckedUpdateManyInput = {
+    id?: IntFieldUpdateOperationsInput | number
+    accion?: StringFieldUpdateOperationsInput | string
+    archivoId?: NullableIntFieldUpdateOperationsInput | number | null
+    archivoNombre?: StringFieldUpdateOperationsInput | string
+    tipoArchivo?: NullableStringFieldUpdateOperationsInput | string | null
+    modulo?: StringFieldUpdateOperationsInput | string
+    carpetaId?: NullableIntFieldUpdateOperationsInput | number | null
+    carpetaRuta?: StringFieldUpdateOperationsInput | string
+    usuarioId?: NullableIntFieldUpdateOperationsInput | number | null
+    usuarioNombre?: StringFieldUpdateOperationsInput | string
+    detalle?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type IntFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -33421,6 +34862,65 @@ export namespace Prisma {
     id?: SortOrder
     actorId?: SortOrder
     objetivoId?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoCountOrderByAggregateInput = {
+    id?: SortOrder
+    accion?: SortOrder
+    archivoId?: SortOrder
+    archivoNombre?: SortOrder
+    tipoArchivo?: SortOrder
+    modulo?: SortOrder
+    carpetaId?: SortOrder
+    carpetaRuta?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    detalle?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoAvgOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    carpetaId?: SortOrder
+    usuarioId?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoMaxOrderByAggregateInput = {
+    id?: SortOrder
+    accion?: SortOrder
+    archivoId?: SortOrder
+    archivoNombre?: SortOrder
+    tipoArchivo?: SortOrder
+    modulo?: SortOrder
+    carpetaId?: SortOrder
+    carpetaRuta?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    detalle?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoMinOrderByAggregateInput = {
+    id?: SortOrder
+    accion?: SortOrder
+    archivoId?: SortOrder
+    archivoNombre?: SortOrder
+    tipoArchivo?: SortOrder
+    modulo?: SortOrder
+    carpetaId?: SortOrder
+    carpetaRuta?: SortOrder
+    usuarioId?: SortOrder
+    usuarioNombre?: SortOrder
+    detalle?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type RegistroActividadDocumentoSumOrderByAggregateInput = {
+    id?: SortOrder
+    archivoId?: SortOrder
+    carpetaId?: SortOrder
+    usuarioId?: SortOrder
   }
 
   export type UsuarioCreateNestedOneWithoutDesactivadosInput = {

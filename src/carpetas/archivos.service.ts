@@ -120,6 +120,8 @@ export class ArchivosService {
     if (esConvertible(archivo.nombre)) {
       await this.storage.deleteDocumento(rutaVistaPdf(archivo.storagePath)).catch(() => undefined);
     }
+    // Lo que había, para el registro de actividad (la fila ya no existe).
+    return archivo;
   }
 
   async obtenerUrlDescarga(archivoId: number) {

@@ -349,7 +349,10 @@ exports.Prisma.ArchivoScalarFieldEnum = {
   motivoObsoleto: 'motivoObsoleto',
   detalleObsoleto: 'detalleObsoleto',
   obsoletoPorId: 'obsoletoPorId',
-  obsoletoPorNombre: 'obsoletoPorNombre'
+  obsoletoPorNombre: 'obsoletoPorNombre',
+  ultimaRevisionEn: 'ultimaRevisionEn',
+  ultimaRevisionPorId: 'ultimaRevisionPorId',
+  ultimaRevisionPorNombre: 'ultimaRevisionPorNombre'
 };
 
 exports.Prisma.AccesoIndicadorScalarFieldEnum = {
@@ -455,7 +458,8 @@ exports.TipoNotificacion = exports.$Enums.TipoNotificacion = {
   COTIZACION_SIN_AVISO_ALMACEN: 'COTIZACION_SIN_AVISO_ALMACEN',
   COTIZACION_RESPUESTA_LENTA: 'COTIZACION_RESPUESTA_LENTA',
   PEDIDO_RECIBIDO_SIN_AVISO: 'PEDIDO_RECIBIDO_SIN_AVISO',
-  RESUMEN_DIARIO: 'RESUMEN_DIARIO'
+  RESUMEN_DIARIO: 'RESUMEN_DIARIO',
+  REVISION_DOCUMENTOS: 'REVISION_DOCUMENTOS'
 };
 
 exports.ModuloDocumentos = exports.$Enums.ModuloDocumentos = {
